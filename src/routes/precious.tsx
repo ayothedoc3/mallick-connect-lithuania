@@ -12,6 +12,7 @@ import { SettingsTab } from "@/components/admin/SettingsTab";
 import { IntegrationsTab } from "@/components/admin/IntegrationsTab";
 import { ReviewsTab } from "@/components/admin/ReviewsTab";
 import { BookingsTab } from "@/components/admin/BookingsTab";
+import { GuidesTab } from "@/components/admin/GuidesTab";
 import { cn } from "@/lib/utils";
 
 // Managers handle listings and requests; admins also manage users, staff and site settings.
@@ -20,6 +21,7 @@ const TABS = [
   { id: "requests", label: "Requests", roles: ["admin", "manager"] },
   { id: "bookings", label: "Bookings", roles: ["admin", "manager"] },
   { id: "reviews", label: "Reviews", roles: ["admin", "manager"] },
+  { id: "guides", label: "Guides", roles: ["admin", "manager"] },
   { id: "users", label: "Users & staff", roles: ["admin"] },
   { id: "settings", label: "Site settings", roles: ["admin"] },
   { id: "integrations", label: "Integrations", roles: ["admin"] },
@@ -115,6 +117,7 @@ function AdminPage() {
         {active === "requests" && <RequestsTab />}
         {active === "bookings" && <BookingsTab />}
         {active === "reviews" && <ReviewsTab />}
+        {active === "guides" && <GuidesTab />}
         {active === "users" && <UsersTab myId={user.id} />}
         {active === "settings" && <SettingsTab />}
         {active === "integrations" && <IntegrationsTab />}

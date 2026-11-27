@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { fetchPublishedGuides } from "@/lib/guides";
 import { fetchPublishedListings } from "@/lib/listings";
 
 const BASE_URL = "https://mallickassistservice.com";
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/privacy", changefreq: "monthly", priority: "0.3" },
           { path: "/terms", changefreq: "monthly", priority: "0.3" },
           { path: "/cookies", changefreq: "monthly", priority: "0.3" },
+          { path: "/guides", changefreq: "weekly", priority: "0.8" },
         ];
         const services = await fetchPublishedListings("service");
         const listings = [
@@ -55,6 +57,14 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         for (const userId of new Set(services.map((l) => l.user_id))) {
           entries.push({ path: `/pros/${userId}`, changefreq: "weekly", priority: "0.6" });
+        }
+        for (const g of await fetchPublishedGuides("en")) {
+          entries.push({
+            path: `/guides/${g.slug}`,
+            lastmod: g.updated_at.slice(0, 10),
+            changefreq: "monthly",
+            priority: "0.7",
+          });
         }
         const urls = entries.map((e) =>
           [

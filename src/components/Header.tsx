@@ -11,6 +11,7 @@ const NAV = [
   { to: "/hall-rentals", label: "Hall Rentals" },
   { to: "/import-export", label: "Import & Export" },
   { to: "/marketplace", label: "Marketplace" },
+  { to: "/guides", label: "Guides" },
   { to: "/contact", label: "Contact" },
 ] as const;
 

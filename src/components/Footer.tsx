@@ -33,6 +33,7 @@ export function Footer() {
             <li><Link to="/marketplace" className="hover:text-accent">Marketplace</Link></li>
             <li><Link to="/import-export" className="hover:text-accent">Import & Export</Link></li>
             <li><Link to="/services" className="hover:text-accent">Local pros</Link></li>
+            <li><Link to="/guides" className="hover:text-accent">Guides</Link></li>
           </ul>
         </div>
 

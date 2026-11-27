@@ -30,11 +30,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ServicesIndexRouteImport } from './routes/services/index'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace/index'
 import { Route as HallRentalsIndexRouteImport } from './routes/hall-rentals/index'
+import { Route as GuidesIndexRouteImport } from './routes/guides/index'
 import { Route as AccommodationIndexRouteImport } from './routes/accommodation/index'
 import { Route as ServicesIdRouteImport } from './routes/services/$id'
 import { Route as ProsIdRouteImport } from './routes/pros/$id'
 import { Route as MarketplaceIdRouteImport } from './routes/marketplace/$id'
 import { Route as HallRentalsIdRouteImport } from './routes/hall-rentals/$id'
+import { Route as GuidesSlugRouteImport } from './routes/guides/$slug'
 import { Route as AccommodationIdRouteImport } from './routes/accommodation/$id'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe.webhook'
 import { Route as ApiHooksNotifyRouteImport } from './routes/api/hooks.notify'
@@ -148,6 +150,11 @@ const HallRentalsIndexRoute = HallRentalsIndexRouteImport.update({
   path: '/hall-rentals/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccommodationIndexRoute = AccommodationIndexRouteImport.update({
   id: '/accommodation/',
   path: '/accommodation/',
@@ -171,6 +178,11 @@ const MarketplaceIdRoute = MarketplaceIdRouteImport.update({
 const HallRentalsIdRoute = HallRentalsIdRouteImport.update({
   id: '/hall-rentals/$id',
   path: '/hall-rentals/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccommodationIdRoute = AccommodationIdRouteImport.update({
@@ -229,11 +241,13 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/accommodation/$id': typeof AccommodationIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/hall-rentals/$id': typeof HallRentalsIdRoute
   '/marketplace/$id': typeof MarketplaceIdRoute
   '/pros/$id': typeof ProsIdRoute
   '/services/$id': typeof ServicesIdRoute
   '/accommodation/': typeof AccommodationIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/hall-rentals/': typeof HallRentalsIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -264,11 +278,13 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/accommodation/$id': typeof AccommodationIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/hall-rentals/$id': typeof HallRentalsIdRoute
   '/marketplace/$id': typeof MarketplaceIdRoute
   '/pros/$id': typeof ProsIdRoute
   '/services/$id': typeof ServicesIdRoute
   '/accommodation': typeof AccommodationIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/hall-rentals': typeof HallRentalsIndexRoute
   '/marketplace': typeof MarketplaceIndexRoute
   '/services': typeof ServicesIndexRoute
@@ -300,11 +316,13 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/accommodation/$id': typeof AccommodationIdRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/hall-rentals/$id': typeof HallRentalsIdRoute
   '/marketplace/$id': typeof MarketplaceIdRoute
   '/pros/$id': typeof ProsIdRoute
   '/services/$id': typeof ServicesIdRoute
   '/accommodation/': typeof AccommodationIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/hall-rentals/': typeof HallRentalsIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/services/': typeof ServicesIndexRoute
@@ -337,11 +355,13 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/accommodation/$id'
+    | '/guides/$slug'
     | '/hall-rentals/$id'
     | '/marketplace/$id'
     | '/pros/$id'
     | '/services/$id'
     | '/accommodation/'
+    | '/guides/'
     | '/hall-rentals/'
     | '/marketplace/'
     | '/services/'
@@ -372,11 +392,13 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/accommodation/$id'
+    | '/guides/$slug'
     | '/hall-rentals/$id'
     | '/marketplace/$id'
     | '/pros/$id'
     | '/services/$id'
     | '/accommodation'
+    | '/guides'
     | '/hall-rentals'
     | '/marketplace'
     | '/services'
@@ -407,11 +429,13 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/accommodation/$id'
+    | '/guides/$slug'
     | '/hall-rentals/$id'
     | '/marketplace/$id'
     | '/pros/$id'
     | '/services/$id'
     | '/accommodation/'
+    | '/guides/'
     | '/hall-rentals/'
     | '/marketplace/'
     | '/services/'
@@ -443,11 +467,13 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   AccommodationIdRoute: typeof AccommodationIdRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   HallRentalsIdRoute: typeof HallRentalsIdRoute
   MarketplaceIdRoute: typeof MarketplaceIdRoute
   ProsIdRoute: typeof ProsIdRoute
   ServicesIdRoute: typeof ServicesIdRoute
   AccommodationIndexRoute: typeof AccommodationIndexRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   HallRentalsIndexRoute: typeof HallRentalsIndexRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
@@ -608,6 +634,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HallRentalsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/accommodation/': {
       id: '/accommodation/'
       path: '/accommodation'
@@ -641,6 +674,13 @@ declare module '@tanstack/react-router' {
       path: '/hall-rentals/$id'
       fullPath: '/hall-rentals/$id'
       preLoaderRoute: typeof HallRentalsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accommodation/$id': {
@@ -715,11 +755,13 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   AccommodationIdRoute: AccommodationIdRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   HallRentalsIdRoute: HallRentalsIdRoute,
   MarketplaceIdRoute: MarketplaceIdRoute,
   ProsIdRoute: ProsIdRoute,
   ServicesIdRoute: ServicesIdRoute,
   AccommodationIndexRoute: AccommodationIndexRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   HallRentalsIndexRoute: HallRentalsIndexRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
