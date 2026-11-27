@@ -33,7 +33,9 @@ Add them as environment variables where the site is built:
 Never use the `service_role` key in the site.
 
 ## 4. Admin panel (/precious)
-Run `supabase/admin.sql` after `schema.sql`. It adds staff roles, site settings (contact details,
+Run `supabase/admin.sql` after `schema.sql`, then `supabase/platform.sql`. Always run them in that
+order: `schema.sql` on its own resets the listing rules to the pre-admin version, which blocks staff
+from publishing listings. Never run `schema.sql` automatically on startup. It adds staff roles, site settings (contact details,
 announcement banner, Google Analytics ID) and the service-requests inbox. The site needs the
 `site_settings` row to load. Databases created before staff roles existed: run
 `supabase/migrations/2026-10-19-staff-roles.sql` once first.
