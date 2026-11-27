@@ -231,29 +231,6 @@ function Home() {
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section id="services" className="mx-auto max-w-7xl px-4 sm:px-6 py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-          <h2 className={h2}>{t.servicesTitle}</h2>
-          <p className="max-w-md text-muted-foreground">{t.servicesText}</p>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((s, i) => (
-            <ServiceCard key={s.slug} title={services[s.slug].title} description={services[s.slug].short} icon={s.icon} tone={TONES[i]} href={`/${s.slug}`} />
-          ))}
-        </div>
-        <p className="mt-8 text-muted-foreground">
-          {t.prosQuestion}{" "}
-          <Link
-            to="/services"
-            hash="local-pros"
-            className="font-semibold text-primary underline decoration-border underline-offset-4 hover:decoration-primary"
-          >
-            {t.prosLink}
-          </Link>
-        </p>
-      </section>
-
       {/* MARKETPLACE */}
       <section className="bg-primary py-20 text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:gap-14">
@@ -276,19 +253,45 @@ function Home() {
             </div>
           </div>
           {latest.length > 0 ? (
-            <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 text-foreground sm:mx-0 sm:px-0">
-              {latest.map((l) => (
-                <li key={l.id} className="w-60 shrink-0 snap-start">
-                  <ListingCard listing={l} />
-                </li>
-              ))}
-            </ul>
+            <div className="marquee -mx-4 overflow-hidden sm:mx-0">
+              {/* The list is shown twice so the loop has no gap; the copy is inert. */}
+              <ul className="marquee-track flex w-max text-foreground">
+                {[...latest, ...latest].map((l, i) => (
+                  <li key={`${l.id}-${i}`} inert={i >= latest.length} className="w-60 shrink-0 pr-4">
+                    <ListingCard listing={l} />
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : (
             <p className="rounded-3xl border border-white/15 p-10 text-center text-primary-foreground/75">
               {t.noItems}
             </p>
           )}
         </div>
+      </section>
+
+      {/* SERVICES */}
+      <section id="services" className="mx-auto max-w-7xl px-4 sm:px-6 py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+          <h2 className={h2}>{t.servicesTitle}</h2>
+          <p className="max-w-md text-muted-foreground">{t.servicesText}</p>
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {SERVICES.map((s, i) => (
+            <ServiceCard key={s.slug} title={services[s.slug].title} description={services[s.slug].short} icon={s.icon} tone={TONES[i]} href={`/${s.slug}`} />
+          ))}
+        </div>
+        <p className="mt-8 text-muted-foreground">
+          {t.prosQuestion}{" "}
+          <Link
+            to="/services"
+            hash="local-pros"
+            className="font-semibold text-primary underline decoration-border underline-offset-4 hover:decoration-primary"
+          >
+            {t.prosLink}
+          </Link>
+        </p>
       </section>
 
       {/* HOW IT WORKS */}
