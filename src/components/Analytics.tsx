@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSiteSettings } from "@/lib/settings";
+import { useCopy } from "@/lib/i18n";
+import { COMMON } from "@/i18n/common";
 import { CONSENT_KEY, type Consent } from "@/lib/consent";
 
 declare global {
@@ -31,6 +33,7 @@ function loadGoogleAnalytics(id: string) {
 export function Analytics() {
   const { ga_measurement_id: id } = useSiteSettings();
   const [consent, setConsent] = useState<Consent | null | undefined>(undefined);
+  const t = useCopy(COMMON).cookieBanner;
 
   useEffect(() => {
     setConsent(localStorage.getItem(CONSENT_KEY) as Consent | null);
@@ -51,25 +54,22 @@ export function Analytics() {
   return (
     <div
       role="dialog"
-      aria-label="Cookie consent"
+      aria-label={t.label}
       className="fixed inset-x-3 bottom-3 z-[60] mx-auto flex max-w-2xl flex-col gap-3 rounded-2xl border border-border bg-card p-4 text-sm shadow-card sm:flex-row sm:items-center"
     >
-      <p className="flex-1 text-muted-foreground">
-        We use Google Analytics cookies to understand how visitors use our site. No ads, and you can
-        say no.
-      </p>
+      <p className="flex-1 text-muted-foreground">{t.text}</p>
       <div className="flex shrink-0 gap-2">
         <button
           onClick={() => choose("denied")}
           className="rounded-full border border-input px-4 py-2 font-semibold hover:border-primary-bright"
         >
-          No thanks
+          {t.decline}
         </button>
         <button
           onClick={() => choose("granted")}
           className="rounded-full bg-primary px-4 py-2 font-bold text-primary-foreground hover:bg-primary-bright"
         >
-          Accept
+          {t.accept}
         </button>
       </div>
     </div>

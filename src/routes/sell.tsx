@@ -7,6 +7,7 @@ import { FORM_COPY, ListingForm } from "@/components/ListingForm";
 import { useAuth } from "@/lib/auth";
 import { fetchListing, fetchStaffRole, type ListingKind } from "@/lib/listings";
 import { cn } from "@/lib/utils";
+import { defineCopy, useLocale } from "@/lib/i18n";
 
 const KINDS = ["item", "service", "stay", "hall"] as const;
 
@@ -15,13 +16,36 @@ export const Route = createFileRoute("/sell")({
     type: KINDS.find((k) => k === s.type),
     edit: typeof s.edit === "string" ? s.edit : undefined,
   }),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
-      { title: "Sell an item or offer a service | Mallick Assist Service" },
+      { title: `${COPY[match.context.i18n.locale].seoTitle} | Mallick Assist Service` },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: SellPage,
+});
+
+const COPY = defineCopy({
+  en: {
+    seoTitle: "Sell an item or offer a service",
+    loading: "Loading…",
+    notFound: "This listing can't be found.",
+    staffOnly: "Only Mallick staff can add stays and halls.",
+    what: "What are you listing?",
+    item: "An item to sell",
+    service: "A service I offer",
+    edit: "Edit",
+  },
+  lt: {
+    seoTitle: "Parduokite daiktą arba pasiūlykite paslaugą",
+    loading: "Įkeliama…",
+    notFound: "Šio skelbimo rasti nepavyko.",
+    staffOnly: "Būstą ir sales gali pridėti tik Mallick darbuotojai.",
+    what: "Ką skelbiate?",
+    item: "Daiktą, kurį parduodu",
+    service: "Paslaugą, kurią teikiu",
+    edit: "Redaguoti",
+  },
 });
 
 const centered = "mx-auto max-w-3xl px-4 py-24 text-center text-sm text-muted-foreground";
@@ -30,6 +54,8 @@ function SellPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const search = Route.useSearch();
+  const locale = useLocale();
+  const t = COPY[locale];
 
   const role = useQuery({ queryKey: ["staff-role", user?.id], queryFn: fetchStaffRole, enabled: Boolean(user) });
   const editing = useQuery({
@@ -50,17 +76,17 @@ function SellPage() {
     }
   }, [loading, user, navigate, kind]);
 
-  if (loading || !user || role.isLoading || editing.isLoading) return <div className={centered}>Loading…</div>;
-  if (search.edit && !editing.data) return <div className={centered}>This listing can't be found.</div>;
+  if (loading || !user || role.isLoading || editing.isLoading) return <div className={centered}>{t.loading}</div>;
+  if (search.edit && !editing.data) return <div className={centered}>{t.notFound}</div>;
   if ((kind === "stay" || kind === "hall") && !isStaff) {
-    return <div className={centered}>Only Mallick staff can add stays and halls.</div>;
+    return <div className={centered}>{t.staffOnly}</div>;
   }
 
-  const copy = FORM_COPY[kind];
+  const copy = FORM_COPY[locale].kinds[kind];
   const switcher =
     !editing.data && (kind === "item" || kind === "service") ? (
       <fieldset>
-        <legend className="mb-1.5 block text-sm font-semibold text-primary">What are you listing?</legend>
+        <legend className="mb-1.5 block text-sm font-semibold text-primary">{t.what}</legend>
         <div className="grid grid-cols-2 gap-2 rounded-full bg-secondary p-1">
           {(["item", "service"] as const).map((k) => (
             <button
@@ -73,7 +99,7 @@ function SellPage() {
                 kind === k ? "bg-primary text-primary-foreground shadow-soft" : "text-primary hover:bg-background/60",
               )}
             >
-              {k === "item" ? "An item to sell" : "A service I offer"}
+              {k === "item" ? t.item : t.service}
             </button>
           ))}
         </div>
@@ -84,7 +110,7 @@ function SellPage() {
     <>
       <PageHero
         eyebrow={copy.eyebrow}
-        title={editing.data ? `Edit: ${editing.data.title}` : copy.heading}
+        title={editing.data ? `${t.edit}: ${editing.data.title}` : copy.heading}
         subtitle={editing.data ? undefined : copy.subtitle}
       />
       <section className="mx-auto max-w-3xl px-4 sm:px-6 py-12">

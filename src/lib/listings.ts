@@ -1,3 +1,4 @@
+import { INTL_LOCALE, type Locale } from "./i18n";
 import { supabase } from "./supabase";
 
 export const BUCKET = "listing-media";
@@ -35,14 +36,68 @@ export type ListingKind = "item" | "service" | "stay" | "hall";
 
 /** What a service's starting price is charged per. */
 export const PRICE_UNITS = {
-  hour: "per hour",
-  session: "per session",
-  person: "per person",
-  job: "per job",
-  night: "per night",
-  day: "per day",
-} as const;
-export type PriceUnit = keyof typeof PRICE_UNITS;
+  en: {
+    hour: "per hour",
+    session: "per session",
+    person: "per person",
+    job: "per job",
+    night: "per night",
+    day: "per day",
+  },
+  lt: {
+    hour: "už valandą",
+    session: "už seansą",
+    person: "asmeniui",
+    job: "už darbą",
+    night: "už naktį",
+    day: "už dieną",
+  },
+} as const satisfies Record<Locale, Record<string, string>>;
+export type PriceUnit = keyof (typeof PRICE_UNITS)["en"];
+
+/** Categories and conditions are stored in English; this is how they read in Lithuanian. */
+const LABELS_LT: Record<
+  | (typeof CATEGORIES)[number]
+  | (typeof SERVICE_CATEGORIES)[number]
+  | (typeof STAY_CATEGORIES)[number]
+  | (typeof HALL_CATEGORIES)[number]
+  | (typeof CONDITIONS)[number],
+  string
+> = {
+  "Furniture & home goods": "Baldai ir namų prekės",
+  "Electronics & phones": "Elektronika ir telefonai",
+  "Kitchen appliances": "Virtuvės prietaisai",
+  "Bikes & transport": "Dviračiai ir transportas",
+  "Study & work gear": "Mokslui ir darbui",
+  "Baby & family items": "Kūdikiams ir šeimai",
+  Clothing: "Drabužiai",
+  Other: "Kita",
+  "Hair & braiding": "Šukuosenos ir kasytės",
+  "Food & catering": "Maistas ir kateringas",
+  "Beauty & makeup": "Grožis ir makiažas",
+  "Photography & video": "Fotografija ir vaizdo įrašai",
+  "Events & DJ": "Renginiai ir DJ",
+  "Cleaning & home": "Valymas ir namų darbai",
+  "Lessons & tutoring": "Pamokos ir korepetavimas",
+  "Tailoring & fashion": "Siuvimas ir mada",
+  Room: "Kambarys",
+  Studio: "Studija",
+  Apartment: "Butas",
+  House: "Namas",
+  "Event hall": "Renginių salė",
+  "Conference room": "Konferencijų salė",
+  "Restaurant space": "Restorano erdvė",
+  "Outdoor venue": "Lauko erdvė",
+  New: "Nauja",
+  "Like new": "Kaip nauja",
+  Good: "Gera",
+  Fair: "Patenkinama",
+};
+
+/** A stored category or condition in the reader's language. Values outside the lists are shown as written. */
+export function label(value: string, locale: Locale): string {
+  return locale === "lt" && value in LABELS_LT ? LABELS_LT[value as keyof typeof LABELS_LT] : value;
+}
 
 // Keep these in sync with supabase/schema.sql (bucket limits + triggers).
 export const LIMITS = {
@@ -102,9 +157,9 @@ export function sortedMedia(l: Listing) {
   return [...(l.listing_media ?? [])].sort((a, b) => a.position - b.position);
 }
 
-export function formatPrice(p: number | null) {
-  if (p === null || p === undefined) return "Price on request";
-  return new Intl.NumberFormat("en-LT", {
+export function formatPrice(p: number | null, locale: Locale) {
+  if (p === null || p === undefined) return locale === "lt" ? "Kaina sutartinė" : "Price on request";
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: "currency",
     currency: "EUR",
     minimumFractionDigits: Number.isInteger(Number(p)) ? 0 : 2,
@@ -115,12 +170,15 @@ export const isFeatured = (l: Pick<Listing, "featured_until">) =>
   l.featured_until !== null && Date.parse(l.featured_until) > Date.now();
 
 /** "€500" for items; "From €40 per session" for services; "€60 per night" for stays. */
-export function priceLabel(l: Pick<Listing, "kind" | "price_eur" | "price_unit">) {
-  if (l.kind === "item" || l.price_eur === null) return formatPrice(l.price_eur);
+export function priceLabel(l: Pick<Listing, "kind" | "price_eur" | "price_unit">, locale: Locale) {
+  const price = formatPrice(l.price_eur, locale);
+  if (l.kind === "item" || l.price_eur === null) return price;
+  const units = PRICE_UNITS[locale];
   if (l.kind === "stay" || l.kind === "hall") {
-    return `${formatPrice(l.price_eur)} ${PRICE_UNITS[l.kind === "stay" ? "night" : "day"]}`;
+    return `${price} ${units[l.kind === "stay" ? "night" : "day"]}`;
   }
-  return `From ${formatPrice(l.price_eur)}${l.price_unit ? ` ${PRICE_UNITS[l.price_unit]}` : ""}`;
+  const from = locale === "lt" ? "Nuo" : "From";
+  return `${from} ${price}${l.price_unit ? ` ${units[l.price_unit]}` : ""}`;
 }
 
 export async function fetchPublishedListings(kind: ListingKind, limit = 60): Promise<Listing[]> {
@@ -203,15 +261,23 @@ const columns = (f: ListingFields) => ({
   deposit_eur: f.depositEur,
 });
 
-export function validateFiles(files: File[], kind: "image" | "video"): string | null {
+export function validateFiles(
+  files: File[],
+  kind: "image" | "video",
+  locale: Locale,
+): string | null {
   const types = kind === "image" ? LIMITS.imageTypes : LIMITS.videoTypes;
   const max = kind === "image" ? LIMITS.maxImageBytes : LIMITS.maxVideoBytes;
+  const mb = Math.round(max / 1024 / 1024);
+  const lt = locale === "lt";
   for (const f of files) {
     if (!types.includes(f.type)) {
-      return `"${f.name}" is not a supported ${kind} format.`;
+      return lt
+        ? `„${f.name}“ yra nepalaikomo ${kind === "image" ? "nuotraukos" : "vaizdo įrašo"} formato.`
+        : `"${f.name}" is not a supported ${kind} format.`;
     }
     if (f.size > max) {
-      return `"${f.name}" is larger than ${Math.round(max / 1024 / 1024)} MB.`;
+      return lt ? `„${f.name}“ yra didesnis nei ${mb} MB.` : `"${f.name}" is larger than ${mb} MB.`;
     }
   }
   return null;

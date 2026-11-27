@@ -8,6 +8,7 @@ import { StarPicker, Stars } from "@/components/Stars";
 import { useAuth } from "@/lib/auth";
 import { fetchMyReview, fetchProviderPage, submitReview } from "@/lib/providers";
 import { useWaLink } from "@/lib/settings";
+import { absoluteUrl, defineCopy, pageHead, useCopy, useFormatDate } from "@/lib/i18n";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -18,23 +19,22 @@ export const Route = createFileRoute("/pros/$id")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData: page }) => {
-    if (!page) return { meta: [{ title: "Provider not found | Mallick Assist Service" }] };
-    const title = `${page.profile.display_name}: local pro in Vilnius | Mallick Assist Service`;
+  head: ({ loaderData: page, match }) => {
+    const locale = match.context.i18n.locale;
+    const t = COPY[locale];
+    if (!page) return { meta: [{ title: `${t.notFound} | Mallick Assist Service` }] };
+    const path = `/pros/${page.profile.user_id}`;
     const description = (page.profile.bio || page.services.map((s) => s.title).join(", ")).slice(
       0,
       155,
     );
-    const url = `https://mallickassistservice.com/pros/${page.profile.user_id}`;
     return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:url", content: url },
-      ],
-      links: [{ rel: "canonical", href: url }],
+      ...pageHead({
+        locale,
+        path,
+        title: `${page.profile.display_name}: ${t.seoSuffix} | Mallick Assist Service`,
+        description,
+      }),
       scripts: page.rating
         ? [
             {
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/pros/$id")({
                 "@type": "LocalBusiness",
                 name: page.profile.display_name,
                 description,
-                url,
+                url: absoluteUrl(path, locale),
                 areaServed: "Vilnius",
                 aggregateRating: {
                   "@type": "AggregateRating",
@@ -58,22 +58,98 @@ export const Route = createFileRoute("/pros/$id")({
     };
   },
   component: ProviderPage,
-  notFoundComponent: () => (
+  notFoundComponent: ProviderNotFound,
+});
+
+const COPY = defineCopy({
+  en: {
+    notFound: "Provider not found",
+    seoSuffix: "local pro in Vilnius",
+    backToPros: "Back to local pros",
+    allPros: "All local pros",
+    verified: "Verified by Mallick",
+    reviewsCount: (n: number) => `${n} review${n === 1 ? "" : "s"}`,
+    noReviews: "No reviews yet",
+    book: "Book on WhatsApp",
+    write: "Write a review",
+    connects: (first: string) =>
+      `Messages go to Mallick Assist Service, who connect you with ${first}.`,
+    services: "Services",
+    noServices: "No services listed right now.",
+    reviews: "Reviews",
+    beFirst: (name: string) => `Be the first to review ${name}.`,
+    thanksPending: "Thanks! Your review will appear after a quick check.",
+    sendFailed: "Could not send your review.",
+    usedServices: (name: string) => `Used ${name}'s services?`,
+    signInToReview: "Sign in to leave a review",
+    thanks: "Thanks for your review.",
+    waiting: "Thanks! Your review is waiting for a quick check.",
+    notPublished: "Your review wasn't published.",
+    chooseStars: "Choose a star rating.",
+    reviewTitle: (name: string) => `Review ${name}`,
+    yourReview: "Your review",
+    placeholder: "What did they do for you, and how was it?",
+    sending: "Sending…",
+    send: "Send review",
+    customer: "Customer",
+  },
+  lt: {
+    notFound: "Specialistas nerastas",
+    seoSuffix: "vietos specialistas Vilniuje",
+    backToPros: "Grįžti į vietos specialistus",
+    allPros: "Visi vietos specialistai",
+    verified: "Patikrinta Mallick",
+    reviewsCount: (n: number) => {
+      const rule = new Intl.PluralRules("lt").select(n);
+      return `${n} ${rule === "one" ? "atsiliepimas" : rule === "few" ? "atsiliepimai" : "atsiliepimų"}`;
+    },
+    noReviews: "Atsiliepimų dar nėra",
+    book: "Rezervuoti per WhatsApp",
+    write: "Parašyti atsiliepimą",
+    connects: (first: string) =>
+      `Žinutės siunčiamos Mallick Assist Service, kuri suveda jus su specialistu (${first}).`,
+    services: "Paslaugos",
+    noServices: "Šiuo metu paslaugų nėra.",
+    reviews: "Atsiliepimai",
+    beFirst: (name: string) => `Būkite pirmas, palikęs atsiliepimą apie specialistą: ${name}.`,
+    thanksPending: "Ačiū! Jūsų atsiliepimas bus paskelbtas po trumpos patikros.",
+    sendFailed: "Atsiliepimo išsiųsti nepavyko.",
+    usedServices: (name: string) => `Naudojotės paslaugomis (${name})?`,
+    signInToReview: "Prisijunkite ir palikite atsiliepimą",
+    thanks: "Ačiū už atsiliepimą.",
+    waiting: "Ačiū! Jūsų atsiliepimas laukia trumpos patikros.",
+    notPublished: "Jūsų atsiliepimas nebuvo paskelbtas.",
+    chooseStars: "Pasirinkite įvertinimą žvaigždutėmis.",
+    reviewTitle: (name: string) => `Įvertinkite: ${name}`,
+    yourReview: "Jūsų atsiliepimas",
+    placeholder: "Ką jie jums padarė ir kaip sekėsi?",
+    sending: "Siunčiama…",
+    send: "Siųsti atsiliepimą",
+    customer: "Klientas",
+  },
+});
+
+function ProviderNotFound() {
+  const t = useCopy(COPY);
+  return (
     <div className="mx-auto max-w-md px-4 py-24 text-center">
-      <h1 className="font-display text-2xl font-extrabold text-primary">Provider not found</h1>
+      <h1 className="font-display text-2xl font-extrabold text-primary">{t.notFound}</h1>
       <Link
         to="/services"
         className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground"
       >
-        Back to local pros
+        {t.backToPros}
       </Link>
     </div>
-  ),
-});
+  );
+}
 
 function ProviderPage() {
   const { profile, rating, reviews, services } = Route.useLoaderData();
   const waLink = useWaLink();
+  const t = useCopy(COPY);
+  const formatDate = useFormatDate();
+  // Staff read these messages, so they stay in English.
   const message = `Hello Mallick Assist Service, I'd like to book ${profile.display_name}. https://mallickassistservice.com/pros/${profile.user_id}`;
 
   return (
@@ -82,7 +158,7 @@ function ProviderPage() {
         to="/services"
         className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-bright hover:underline"
       >
-        <ArrowLeft className="size-4" /> All local pros
+        <ArrowLeft className="size-4" /> {t.allPros}
       </Link>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
@@ -95,19 +171,17 @@ function ProviderPage() {
           </h1>
           {profile.verified && (
             <p className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-primary-bright">
-              <BadgeCheck className="size-4" /> Verified by Mallick
+              <BadgeCheck className="size-4" /> {t.verified}
             </p>
           )}
           {rating ? (
             <p className="mt-3 flex items-center gap-2 text-sm">
               <Stars value={Number(rating.average)} />
               <span className="font-semibold">{Number(rating.average).toFixed(1)}</span>
-              <span className="text-muted-foreground">
-                ({rating.count} review{rating.count === 1 ? "" : "s"})
-              </span>
+              <span className="text-muted-foreground">({t.reviewsCount(rating.count)})</span>
             </p>
           ) : (
-            <p className="mt-3 text-sm text-muted-foreground">No reviews yet</p>
+            <p className="mt-3 text-sm text-muted-foreground">{t.noReviews}</p>
           )}
           {profile.bio && (
             <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{profile.bio}</p>
@@ -118,24 +192,23 @@ function ProviderPage() {
             rel="noopener noreferrer"
             className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 text-sm font-bold text-whatsapp-foreground shadow-soft hover:brightness-110"
           >
-            <MessageCircle className="size-4" strokeWidth={2.5} /> Book on WhatsApp
+            <MessageCircle className="size-4" strokeWidth={2.5} /> {t.book}
           </a>
           <a
             href="#review"
             className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary px-6 py-3 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
           >
-            <Star className="size-4" strokeWidth={2.5} /> Write a review
+            <Star className="size-4" strokeWidth={2.5} /> {t.write}
           </a>
           <p className="mt-2 text-xs text-muted-foreground">
-            Messages go to Mallick Assist Service, who connect you with{" "}
-            {profile.display_name.split(" ")[0]}.
+            {t.connects(profile.display_name.split(" ")[0])}
           </p>
         </aside>
 
         <div>
-          <h2 className="font-display text-xl font-extrabold text-primary">Services</h2>
+          <h2 className="font-display text-xl font-extrabold text-primary">{t.services}</h2>
           {services.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">No services listed right now.</p>
+            <p className="mt-3 text-sm text-muted-foreground">{t.noServices}</p>
           ) : (
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
               {services.map((l) => (
@@ -144,11 +217,9 @@ function ProviderPage() {
             </div>
           )}
 
-          <h2 className="mt-12 font-display text-xl font-extrabold text-primary">Reviews</h2>
+          <h2 className="mt-12 font-display text-xl font-extrabold text-primary">{t.reviews}</h2>
           {reviews.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Be the first to review {profile.display_name}.
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">{t.beFirst(profile.display_name)}</p>
           ) : (
             <ul className="mt-4 grid gap-4">
               {reviews.map((r) => (
@@ -156,7 +227,7 @@ function ProviderPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Stars value={r.rating} />
                     <span className="text-xs text-muted-foreground">
-                      {new Date(r.created_at).toLocaleDateString()}
+                      {formatDate(r.created_at)}
                     </span>
                   </div>
                   <p className="mt-2 whitespace-pre-line text-sm">{r.body}</p>
@@ -180,6 +251,7 @@ const inputCls =
 function ReviewForm({ providerId, providerName }: { providerId: string; providerName: string }) {
   const { user, loading } = useAuth();
   const queryClient = useQueryClient();
+  const t = useCopy(COPY);
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");
 
@@ -194,28 +266,28 @@ function ReviewForm({ providerId, providerName }: { providerId: string; provider
       submitReview({
         providerId,
         authorId: user!.id,
-        authorName: (user!.user_metadata?.display_name as string | undefined)?.trim() || "Customer",
+        authorName: (user!.user_metadata?.display_name as string | undefined)?.trim() || t.customer,
         rating,
         body: body.trim(),
       }),
     onSuccess: () => {
-      toast.success("Thanks! Your review will appear after a quick check.");
+      toast.success(t.thanksPending);
       queryClient.invalidateQueries({ queryKey: ["my-review", providerId] });
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Could not send your review."),
+    onError: (e) => toast.error(e instanceof Error ? e.message : t.sendFailed),
   });
 
   if (loading) return null;
   if (!user) {
     return (
       <p className="mt-6 text-sm text-muted-foreground">
-        Used {providerName}'s services?{" "}
+        {t.usedServices(providerName)}{" "}
         <Link
           to="/auth"
           search={{ review: providerId }}
           className="font-semibold text-primary-bright hover:underline"
         >
-          Sign in to leave a review
+          {t.signInToReview}
         </Link>
       </p>
     );
@@ -225,10 +297,10 @@ function ReviewForm({ providerId, providerName }: { providerId: string; provider
     return (
       <p className="mt-6 rounded-2xl bg-secondary/70 p-4 text-sm text-muted-foreground">
         {mine.data.status === "published"
-          ? "Thanks for your review."
+          ? t.thanks
           : mine.data.status === "pending"
-            ? "Thanks! Your review is waiting for a quick check."
-            : "Your review wasn't published."}
+            ? t.waiting
+            : t.notPublished}
       </p>
     );
   }
@@ -236,7 +308,7 @@ function ReviewForm({ providerId, providerName }: { providerId: string; provider
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!rating) {
-      toast.error("Choose a star rating.");
+      toast.error(t.chooseStars);
       return;
     }
     send.mutate();
@@ -247,10 +319,12 @@ function ReviewForm({ providerId, providerName }: { providerId: string; provider
       onSubmit={onSubmit}
       className="mt-6 grid gap-4 rounded-3xl border border-border bg-card p-5"
     >
-      <h3 className="font-display text-lg font-extrabold text-primary">Review {providerName}</h3>
+      <h3 className="font-display text-lg font-extrabold text-primary">
+        {t.reviewTitle(providerName)}
+      </h3>
       <StarPicker value={rating} onChange={setRating} />
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-primary">Your review</span>
+        <span className="mb-1.5 block text-sm font-semibold text-primary">{t.yourReview}</span>
         <textarea
           required
           minLength={10}
@@ -259,7 +333,7 @@ function ReviewForm({ providerId, providerName }: { providerId: string; provider
           value={body}
           onChange={(e) => setBody(e.target.value)}
           className={inputCls}
-          placeholder="What did they do for you, and how was it?"
+          placeholder={t.placeholder}
         />
       </label>
       <button
@@ -267,7 +341,7 @@ function ReviewForm({ providerId, providerName }: { providerId: string; provider
         disabled={send.isPending}
         className="w-fit rounded-full bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary-bright disabled:opacity-60"
       >
-        {send.isPending ? "Sending…" : "Send review"}
+        {send.isPending ? t.sending : t.send}
       </button>
     </form>
   );

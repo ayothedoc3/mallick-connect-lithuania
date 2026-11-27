@@ -115,5 +115,23 @@ have a lawyer review the wording.
   when a run fails. GitHub pauses scheduled workflows after 60 days without commits; re-enable it
   under Actions if that happens.
 
+## 10. Guides
+Run `supabase/guides.sql` after the other SQL files, then `supabase/seed-guides.sql` once to load
+the first six guides. Staff write and publish guides in **/precious → Guides** (Markdown, with a
+preview). Each guide has a "Facts last checked on" date: update it whenever you re-check a guide.
+A Lithuanian version is a separate guide with the language set to Lithuanian and the same web
+address; it appears at `/lt/guides/<address>`.
+
+## 11. Lithuanian
+English pages live at the root (`/services`), Lithuanian under `/lt` (`/lt/services`). The router
+adds and removes the `/lt` prefix (`src/router.tsx`), so routes and links never mention it.
+- Page text sits next to each page in a `COPY` block with `en` and `lt`; shared text is in
+  `src/i18n/common.ts`. TypeScript refuses to build if a Lithuanian line is missing.
+- Listings, reviews, guides and the booking terms are shown in the language they were written in.
+- The admin panel, WhatsApp messages to staff and emails stay in English.
+- Each page tells Google about both versions (`hreflang`), and the sitemap lists both.
+- The Lithuanian text has not been checked by a native speaker yet, and the Lithuanian legal pages
+  need the same lawyer review as the English ones.
+
 ## Not included yet
 Deleting user accounts from the admin panel.

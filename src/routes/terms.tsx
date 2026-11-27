@@ -1,23 +1,34 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ContactLine, LegalPage, Operator } from "@/components/LegalPage";
 import { useSiteSettings } from "@/lib/settings";
+import { pageHead, useLocale, type Locale } from "@/lib/i18n";
+
+const SEO = {
+  en: {
+    title: "Terms of use | Mallick Assist Service",
+    description:
+      "The rules for using Mallick Assist Service, its marketplace, local pros and bookings.",
+  },
+  lt: {
+    title: "Naudojimosi taisyklės | Mallick Assist Service",
+    description:
+      "Mallick Assist Service, jos prekyvietės, vietos specialistų ir rezervacijų naudojimosi taisyklės.",
+  },
+} satisfies Record<Locale, { title: string; description: string }>;
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({
-    meta: [
-      { title: "Terms of use | Mallick Assist Service" },
-      {
-        name: "description",
-        content:
-          "The rules for using Mallick Assist Service, its marketplace, local pros and bookings.",
-      },
-    ],
-    links: [{ rel: "canonical", href: "https://mallickassistservice.com/terms" }],
-  }),
+  head: ({ match }) => {
+    const locale = match.context.i18n.locale;
+    return pageHead({ locale, path: "/terms", ...SEO[locale] });
+  },
   component: TermsPage,
 });
 
 function TermsPage() {
+  return useLocale() === "lt" ? <TermsLt /> : <TermsEn />;
+}
+
+function TermsEn() {
   const s = useSiteSettings();
   return (
     <LegalPage title="Terms of use">
@@ -105,6 +116,93 @@ function TermsPage() {
 
       <h2>Changes</h2>
       <p>We may update these terms. The date at the top shows the latest version.</p>
+    </LegalPage>
+  );
+}
+
+function TermsLt() {
+  const s = useSiteSettings();
+  return (
+    <LegalPage title="Naudojimosi taisyklės">
+      <p>
+        Šios taisyklės taikomos, kai naudojatės mallickassistservice.com, kurią valdo{" "}
+        <Operator /> („mes“). Susikurdami paskyrą, įkeldami skelbimą ar rezervuodami jūs su jomis
+        sutinkate.
+      </p>
+
+      <h2>Ką darome</h2>
+      <p>
+        Teikiame pagalbos paslaugas Lietuvoje, pavyzdžiui, padedame rasti būstą ir renginių sales,
+        keisti valiutą ir gabenti prekes. Taip pat valdome bendruomenės daiktų prekyvietę ir vietos
+        paslaugų teikėjų katalogą. Prekyvietės daiktų ir vietos specialistų paslaugų atveju mes jus
+        suvedame su kitu asmeniu, o pats sandoris sudaromas tarp jūsų. Skelbimus patikriname prieš
+        juos paskelbdami, tačiau negalime garantuoti kiekvieno daikto ar paslaugos.
+      </p>
+
+      <h2>Jūsų paskyra</h2>
+      <ul>
+        <li>Turite būti ne jaunesni nei 18 metų ir pateikti teisingus duomenis.</li>
+        <li>Saugokite savo slaptažodį. Jūs atsakote už tai, kas vyksta jūsų paskyroje.</li>
+        <li>Galime sustabdyti paskyras, kurios pažeidžia šias taisykles.</li>
+      </ul>
+
+      <h2>Skelbimai</h2>
+      <ul>
+        <li>Skelbkite tik savo daiktus arba paslaugas, kurias teikiate patys, su sąžiningu aprašymu ir tikromis nuotraukomis.</li>
+        <li>
+          Draudžiama: bet kas, kas neteisėta, ginklai, narkotikai, suklastotos ar vogtos prekės,
+          suaugusiesiems skirtas turinys, gyvūnai, klaidinantys ar pasikartojantys skelbimai.
+        </li>
+        <li>Kiekvieną skelbimą peržiūrime ir galime atmesti, redaguoti ar pašalinti bet kurį skelbimą nenurodę priežasties.</li>
+        <li>Jei pakeičiate paskelbtą skelbimą, jis vėl grąžinamas peržiūrai.</li>
+      </ul>
+
+      <h2>Atsiliepimai</h2>
+      <p>
+        Atsiliepimai turi apibūdinti jūsų pačių tikrą patirtį. Atsiliepimus patikriname prieš juos
+        paskelbdami ir pašaliname netikrus, įžeidžiančius ar ne į temą.
+      </p>
+
+      <h2>Išskirtiniai skelbimai</h2>
+      <p>
+        Galite sumokėti, kad paskelbtas skelbimas būtų rodomas pirmas su ženkleliu „Išskirtinis“,
+        mokėjimo metu nurodytą laikotarpį. Prasidėjus rodymui mokestis negrąžinamas. Išskirtinis
+        rodymas yra reklama, o ne mūsų rekomendacija.
+      </p>
+
+      <h2>Rezervacijos ir užstatai</h2>
+      <p>
+        Būstą ir sales galima rezervuoti internetu, sumokant užstatą per Stripe. Rezervacija
+        patvirtinama sumokėjus užstatą. Likusi suma sumokama atvykus.
+      </p>
+      <p>{s.booking_terms}</p>
+
+      <h2>Mokėjimai</h2>
+      <p>
+        Kainos nurodytos eurais. Mokėjimus kortele saugiai apdoroja Stripe; kaip tvarkomi mokėjimų
+        duomenys, žr. mūsų <Link to="/privacy">privatumo politiką</Link>.
+      </p>
+
+      <h2>Atsakomybė</h2>
+      <p>
+        Atsakome už paslaugas, kurias teikiame patys. Neatsakome už kitų naudotojų parduodamus
+        daiktus ar teikiamas paslaugas, išskyrus teisės aktų nustatytus atvejus. Niekas šiose
+        taisyklėse neriboja jūsų, kaip vartotojo, teisių pagal Lietuvos ar ES teisę.
+      </p>
+
+      <h2>Taikoma teisė ir ginčai</h2>
+      <p>
+        Šioms taisyklėms taikoma Lietuvos teisė. Jei kas nors nutiko, <ContactLine />, ir
+        stengsimės tai išspręsti. Vartotojai taip pat gali nemokamai spręsti ginčą ne teisme,
+        kreipdamiesi į Valstybinę vartotojų teisių apsaugos tarnybą adresu{" "}
+        <a href="https://vvtat.lt" target="_blank" rel="noreferrer">
+          vvtat.lt
+        </a>
+        .
+      </p>
+
+      <h2>Pakeitimai</h2>
+      <p>Šias taisykles galime atnaujinti. Data viršuje rodo naujausią versiją.</p>
     </LegalPage>
   );
 }

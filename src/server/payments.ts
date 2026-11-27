@@ -7,6 +7,7 @@ import {
   type PrivateSettings,
 } from "./admin";
 import { notifyStaff, sendEmail } from "./messaging";
+import { LOCALES, localizePath, type Locale } from "@/lib/i18n";
 
 function stripeFor(s: PrivateSettings) {
   if (!s.stripe_secret_key) throw new HttpError(503, "Online payments aren't switched on yet.");
@@ -76,10 +77,13 @@ interface BookingInput {
   whatsapp: string;
   email: string;
   note: string;
+  /** The site language the customer booked in; Stripe and the return pages follow it. */
+  locale: Locale;
 }
 
 export async function startBookingCheckout(request: Request) {
   const b = (await request.json()) as BookingInput;
+  if (!LOCALES.includes(b.locale)) throw new HttpError(400, "Unknown language.");
   const db = supabaseAdmin();
   const { data: l, error } = await db
     .from("listings")
@@ -168,8 +172,9 @@ export async function startBookingCheckout(request: Request) {
     metadata: { type: "booking", booking_id: booking.id },
     // Stripe allows 30 minutes minimum; the booking hold lasts 35.
     expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-    success_url: `${s.site_url}/booking-confirmed?booking=${booking.id}`,
-    cancel_url: `${s.site_url}/${l.kind === "stay" ? "accommodation" : "hall-rentals"}/${l.id}`,
+    locale: b.locale,
+    success_url: `${s.site_url}${localizePath("/booking-confirmed", b.locale)}?booking=${booking.id}`,
+    cancel_url: `${s.site_url}${localizePath(`/${l.kind === "stay" ? "accommodation" : "hall-rentals"}/${l.id}`, b.locale)}`,
   });
   const { error: updErr } = await db
     .from("bookings")

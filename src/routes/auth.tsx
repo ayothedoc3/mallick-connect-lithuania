@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { AuthError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { defineCopy, localizePath, useCopy, useLocale } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { SetupNotice } from "@/components/SetupNotice";
 import type { ListingKind } from "@/lib/listings";
@@ -18,14 +20,76 @@ export const Route = createFileRoute("/auth")({
     type: s.type === "service" ? "service" : s.type === "item" ? "item" : undefined,
     review: typeof s.review === "string" && UUID.test(s.review) ? s.review : undefined,
   }),
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
-      { title: "Sign in or create an account | Mallick Assist Service" },
+      { title: `${COPY[match.context.i18n.locale].seoTitle} | Mallick Assist Service` },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: AuthPage,
 });
+
+const COPY = defineCopy({
+  en: {
+    seoTitle: "Sign in or create an account",
+    signIn: "Sign in",
+    createTitle: "Create your account",
+    signInIntro: "Sign in to list items and manage your listings.",
+    signUpIntro: "Create an account to sell items on our marketplace.",
+    checkEmail: "Check your email",
+    sentLink: "We sent a confirmation link to",
+    openIt: "Open it, then come back and sign in.",
+    name: "Full name",
+    whatsapp: "WhatsApp number",
+    email: "Email",
+    password: "Password",
+    min8: "At least 8 characters.",
+    forgot: "Forgot your password?",
+    wait: "Please wait…",
+    create: "Create account",
+    newHere: "New here?",
+    haveAccount: "Already have an account?",
+    createLink: "Create an account",
+    failed: "Something went wrong. Please try again.",
+    // Supabase auth error codes, for the messages people actually see.
+    errors: {} as Record<string, string>,
+  },
+  lt: {
+    seoTitle: "Prisijunkite arba susikurkite paskyrą",
+    signIn: "Prisijungti",
+    createTitle: "Susikurkite paskyrą",
+    signInIntro: "Prisijunkite, kad galėtumėte įkelti ir tvarkyti savo skelbimus.",
+    signUpIntro: "Susikurkite paskyrą, kad galėtumėte parduoti daiktus mūsų prekyvietėje.",
+    checkEmail: "Patikrinkite el. paštą",
+    sentLink: "Išsiuntėme patvirtinimo nuorodą adresu",
+    openIt: "Atidarykite ją, tada grįžkite ir prisijunkite.",
+    name: "Vardas ir pavardė",
+    whatsapp: "WhatsApp numeris",
+    email: "El. paštas",
+    password: "Slaptažodis",
+    min8: "Ne mažiau kaip 8 simboliai.",
+    forgot: "Pamiršote slaptažodį?",
+    wait: "Palaukite…",
+    create: "Sukurti paskyrą",
+    newHere: "Esate čia pirmą kartą?",
+    haveAccount: "Jau turite paskyrą?",
+    createLink: "Susikurti paskyrą",
+    failed: "Kažkas nepavyko. Bandykite dar kartą.",
+    errors: {
+      invalid_credentials: "Neteisingas el. paštas arba slaptažodis.",
+      user_already_exists: "Paskyra su šiuo el. pašto adresu jau yra. Prisijunkite.",
+      weak_password: "Slaptažodis per silpnas. Naudokite bent 8 simbolius.",
+      email_address_invalid: "Neteisingas el. pašto adresas.",
+      over_request_rate_limit: "Per daug bandymų. Palaukite kelias minutes ir bandykite dar kartą.",
+    },
+  },
+});
+
+/** A Supabase auth error in the reader's language when we have a translation. */
+function authErrorText(err: unknown, t: (typeof COPY)["en"]): string {
+  if (err instanceof AuthError && err.code && t.errors[err.code]) return t.errors[err.code];
+  return err instanceof Error ? err.message : t.failed;
+}
 
 const inputCls =
   "w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none transition focus:border-primary-bright focus:ring-2 focus:ring-primary-bright/20";
@@ -34,6 +98,8 @@ function AuthPage() {
   const { redirect, type, review } = Route.useSearch();
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const t = useCopy(COPY);
+  const locale = useLocale();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
@@ -71,7 +137,7 @@ function AuthPage() {
           password: form.password,
           options: {
             data: { display_name: form.name.trim(), whatsapp: form.whatsapp.trim() },
-            emailRedirectTo: `${window.location.origin}${review ? `/pros/${review}#review` : target}`,
+            emailRedirectTo: `${window.location.origin}${localizePath(review ? `/pros/${review}` : target, locale)}${review ? "#review" : ""}`,
           },
         });
         if (error) throw error;
@@ -82,7 +148,7 @@ function AuthPage() {
         }
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      toast.error(authErrorText(err, t));
     } finally {
       setBusy(false);
     }
@@ -93,20 +159,17 @@ function AuthPage() {
       <SetupNotice />
       <div className="rounded-3xl bg-card p-6 sm:p-8 shadow-card border border-border">
         <h1 className="font-display text-2xl font-extrabold text-primary">
-          {mode === "signin" ? "Sign in" : "Create your account"}
+          {mode === "signin" ? t.signIn : t.createTitle}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          {mode === "signin"
-            ? "Sign in to list items and manage your listings."
-            : "Create an account to sell items on our marketplace."}
+          {mode === "signin" ? t.signInIntro : t.signUpIntro}
         </p>
 
         {checkEmail ? (
           <div className="mt-6 rounded-2xl bg-secondary p-5 text-sm">
-            <p className="font-semibold text-primary">Check your email</p>
+            <p className="font-semibold text-primary">{t.checkEmail}</p>
             <p className="mt-1 text-muted-foreground">
-              We sent a confirmation link to <strong>{form.email}</strong>. Open it, then come back
-              and sign in.
+              {t.sentLink} <strong>{form.email}</strong>. {t.openIt}
             </p>
           </div>
         ) : (
@@ -114,21 +177,21 @@ function AuthPage() {
             {mode === "signup" && (
               <>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-primary">Full name</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-primary">{t.name}</span>
                   <input required minLength={2} maxLength={80} value={form.name} onChange={set("name")} className={inputCls} autoComplete="name" />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-primary">WhatsApp number</span>
+                  <span className="mb-1.5 block text-sm font-semibold text-primary">{t.whatsapp}</span>
                   <input required maxLength={30} value={form.whatsapp} onChange={set("whatsapp")} className={inputCls} placeholder="+370…" autoComplete="tel" inputMode="tel" />
                 </label>
               </>
             )}
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-primary">Email</span>
+              <span className="mb-1.5 block text-sm font-semibold text-primary">{t.email}</span>
               <input required type="email" value={form.email} onChange={set("email")} className={inputCls} autoComplete="email" />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-semibold text-primary">Password</span>
+              <span className="mb-1.5 block text-sm font-semibold text-primary">{t.password}</span>
               <input
                 required
                 type="password"
@@ -138,10 +201,10 @@ function AuthPage() {
                 className={inputCls}
                 autoComplete={mode === "signin" ? "current-password" : "new-password"}
               />
-              {mode === "signup" && <span className="mt-1 block text-xs text-muted-foreground">At least 8 characters.</span>}
+              {mode === "signup" && <span className="mt-1 block text-xs text-muted-foreground">{t.min8}</span>}
               {mode === "signin" && (
                 <Link to="/forgot-password" className="mt-1.5 inline-block text-xs font-semibold text-primary-bright hover:underline">
-                  Forgot your password?
+                  {t.forgot}
                 </Link>
               )}
             </label>
@@ -150,13 +213,13 @@ function AuthPage() {
               disabled={busy}
               className="rounded-full bg-primary px-6 py-3.5 text-sm font-bold text-primary-foreground hover:bg-primary-bright transition shadow-soft disabled:opacity-60"
             >
-              {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+              {busy ? t.wait : mode === "signin" ? t.signIn : t.create}
             </button>
           </form>
         )}
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          {mode === "signin" ? "New here?" : "Already have an account?"}{" "}
+          {mode === "signin" ? t.newHere : t.haveAccount}{" "}
           <button
             type="button"
             onClick={() => {
@@ -165,7 +228,7 @@ function AuthPage() {
             }}
             className="font-semibold text-primary-bright hover:underline"
           >
-            {mode === "signin" ? "Create an account" : "Sign in"}
+            {mode === "signin" ? t.createLink : t.signIn}
           </button>
         </p>
       </div>

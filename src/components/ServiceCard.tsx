@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { SERVICE_ICONS } from "./icons";
 import { cn } from "@/lib/utils";
+import { useCopy } from "@/lib/i18n";
+import { COMMON } from "@/i18n/common";
 
 interface Props {
   title: string;
@@ -20,6 +22,7 @@ const TONES = {
 
 export function ServiceCard({ title, description, icon, href, tone = "light" }: Props) {
   const Icon = SERVICE_ICONS[icon] ?? SERVICE_ICONS.home;
+  const more = useCopy(COMMON).learnMore;
   const inner = (
     <div className={cn(
       "group relative h-full rounded-3xl p-6 sm:p-7 transition-all hover:-translate-y-1 hover:shadow-card",
@@ -34,11 +37,11 @@ export function ServiceCard({ title, description, icon, href, tone = "light" }: 
       </p>
       {href && (
         <span className="mt-5 inline-flex items-center gap-1 text-sm font-bold">
-          About {title}
+          {more}
           <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
         </span>
       )}
     </div>
   );
-  return href ? <Link to={href} aria-label={`About ${title}`} className="block h-full">{inner}</Link> : inner;
+  return href ? <Link to={href} aria-label={`${title}: ${more}`} className="block h-full">{inner}</Link> : inner;
 }

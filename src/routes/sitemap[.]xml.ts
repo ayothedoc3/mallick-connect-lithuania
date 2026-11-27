@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { fetchPublishedGuides } from "@/lib/guides";
 import { fetchPublishedListings } from "@/lib/listings";
-
-const BASE_URL = "https://mallickassistservice.com";
+import { absoluteUrl, LOCALES, type Locale } from "@/lib/i18n";
 
 const SECTION = {
   item: "marketplace",
@@ -17,6 +16,8 @@ interface SitemapEntry {
   lastmod?: string;
   changefreq?: "daily" | "weekly" | "monthly";
   priority?: string;
+  /** Languages the page exists in; every page has both unless said otherwise. */
+  locales?: readonly Locale[];
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -58,27 +59,43 @@ export const Route = createFileRoute("/sitemap.xml")({
         for (const userId of new Set(services.map((l) => l.user_id))) {
           entries.push({ path: `/pros/${userId}`, changefreq: "weekly", priority: "0.6" });
         }
-        for (const g of await fetchPublishedGuides("en")) {
-          entries.push({
-            path: `/guides/${g.slug}`,
-            lastmod: g.updated_at.slice(0, 10),
-            changefreq: "monthly",
-            priority: "0.7",
-          });
+        // Each guide is one article in one language.
+        for (const lang of LOCALES) {
+          for (const g of await fetchPublishedGuides(lang)) {
+            entries.push({
+              path: `/guides/${g.slug}`,
+              lastmod: g.updated_at.slice(0, 10),
+              changefreq: "monthly",
+              priority: "0.7",
+              locales: [lang],
+            });
+          }
         }
-        const urls = entries.map((e) =>
-          [
-            `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
-            e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
-            e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
-            e.priority ? `    <priority>${e.priority}</priority>` : null,
-            `  </url>`,
-          ].filter(Boolean).join("\n"),
-        );
+        // One <url> per language, linked to its other-language versions.
+        const urls = entries.flatMap((e) => {
+          const locales = e.locales ?? LOCALES;
+          return locales.map((locale) =>
+            [
+              `  <url>`,
+              `    <loc>${absoluteUrl(e.path, locale)}</loc>`,
+              ...(locales.length > 1
+                ? locales.map(
+                    (l) =>
+                      `    <xhtml:link rel="alternate" hreflang="${l}" href="${absoluteUrl(e.path, l)}"/>`,
+                  )
+                : []),
+              e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>` : null,
+              e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
+              e.priority ? `    <priority>${e.priority}</priority>` : null,
+              `  </url>`,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          );
+        });
         const xml = [
           `<?xml version="1.0" encoding="UTF-8"?>`,
-          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`,
           ...urls,
           `</urlset>`,
         ].join("\n");

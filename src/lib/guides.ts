@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 import { supabase } from "./supabase";
 
 export const GUIDE_BUCKET = "guide-media";
@@ -6,20 +7,32 @@ export const GUIDE_BUCKET = "guide-media";
 export const GUIDE_CTAS = {
   "short-term-accommodation": {
     to: "/short-term-accommodation",
-    label: "Short-term accommodation",
+    label: { en: "Short-term accommodation", lt: "Trumpalaikis apgyvendinimas" },
   },
-  "long-term-accommodation": { to: "/long-term-accommodation", label: "Long-term accommodation" },
-  "currency-exchange": { to: "/currency-exchange", label: "Currency exchange" },
-  "hall-rentals": { to: "/hall-rentals", label: "Hall rentals" },
-  "buying-selling": { to: "/buying-selling", label: "Buying & selling" },
-  "import-export": { to: "/import-export", label: "Import & export" },
-  marketplace: { to: "/marketplace", label: "Marketplace" },
-  services: { to: "/services", label: "Local pros" },
-  contact: { to: "/contact", label: "Contact Mallick" },
-} as const;
+  "long-term-accommodation": {
+    to: "/long-term-accommodation",
+    label: { en: "Long-term accommodation", lt: "Ilgalaikis apgyvendinimas" },
+  },
+  "currency-exchange": {
+    to: "/currency-exchange",
+    label: { en: "Currency exchange", lt: "Valiutos keitimas" },
+  },
+  "hall-rentals": { to: "/hall-rentals", label: { en: "Hall rentals", lt: "Salių nuoma" } },
+  "buying-selling": {
+    to: "/buying-selling",
+    label: { en: "Buying & selling", lt: "Pirkimas ir pardavimas" },
+  },
+  "import-export": {
+    to: "/import-export",
+    label: { en: "Import & export", lt: "Importas ir eksportas" },
+  },
+  marketplace: { to: "/marketplace", label: { en: "Marketplace", lt: "Prekyvietė" } },
+  services: { to: "/services", label: { en: "Local pros", lt: "Vietos specialistai" } },
+  contact: { to: "/contact", label: { en: "Contact Mallick", lt: "Susisiekti su Mallick" } },
+} as const satisfies Record<string, { to: string; label: Record<Locale, string> }>;
 
 export type GuideCta = keyof typeof GUIDE_CTAS;
-export type GuideLang = "en" | "lt";
+export type GuideLang = Locale;
 
 export interface Guide {
   id: string;

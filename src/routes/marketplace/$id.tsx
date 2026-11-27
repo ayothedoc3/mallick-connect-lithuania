@@ -9,7 +9,7 @@ import {
 export const Route = createFileRoute("/marketplace/$id")({
   // Loaded on the server so search engines and link previews see the real item.
   loader: ({ params }) => loadListing("item", params.id),
-  head: ({ loaderData }) => listingHead("item", loaderData),
+  head: ({ loaderData, match }) => listingHead("item", loaderData, match.context.i18n.locale),
   component: ItemPage,
   notFoundComponent: () => <ListingNotFound kind="item" />,
 });

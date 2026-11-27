@@ -8,7 +8,7 @@ import {
 
 export const Route = createFileRoute("/accommodation/$id")({
   loader: ({ params }) => loadListing("stay", params.id),
-  head: ({ loaderData }) => listingHead("stay", loaderData),
+  head: ({ loaderData, match }) => listingHead("stay", loaderData, match.context.i18n.locale),
   component: StayPage,
   notFoundComponent: () => <ListingNotFound kind="stay" />,
 });

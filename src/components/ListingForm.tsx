@@ -17,71 +17,222 @@ import {
   sortedMedia,
   updateListing,
   validateFiles,
+  label,
   type Listing,
   type ListingKind,
   type ListingMedia,
   type PriceUnit,
 } from "@/lib/listings";
+import { defineCopy, useLocale } from "@/lib/i18n";
 
 const inputCls =
   "w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none transition focus:border-primary-bright focus:ring-2 focus:ring-primary-bright/20";
 
-export const FORM_COPY = {
-  item: {
-    eyebrow: "Marketplace",
-    heading: "Sell an item",
-    subtitle:
-      "Add photos, an optional video and a description. We review every listing before it goes live.",
-    title: "Title",
-    titleHint: "e.g. IKEA desk, white, 120 cm",
-    categories: CATEGORIES as readonly string[],
-    price: "Price (EUR)",
-    city: "City",
-    cityHint: "Vilnius, Kaunas…",
-    description: "Size, age, any damage, why you're selling, pickup details…",
-    photos: "Photos",
+const CATEGORY_LISTS = {
+  item: CATEGORIES,
+  service: SERVICE_CATEGORIES,
+  stay: STAY_CATEGORIES,
+  hall: HALL_CATEGORIES,
+} as const satisfies Record<ListingKind, readonly string[]>;
+
+interface KindCopy {
+  eyebrow: string;
+  heading: string;
+  subtitle: string;
+  title: string;
+  titleHint: string;
+  price: string;
+  city: string;
+  cityHint: string;
+  description: string;
+  photos: string;
+}
+
+export const FORM_COPY = defineCopy({
+  en: {
+    kinds: {
+      item: {
+        eyebrow: "Marketplace",
+        heading: "Sell an item",
+        subtitle:
+          "Add photos, an optional video and a description. We review every listing before it goes live.",
+        title: "Title",
+        titleHint: "e.g. IKEA desk, white, 120 cm",
+        price: "Price (EUR)",
+        city: "City",
+        cityHint: "Vilnius, Kaunas…",
+        description: "Size, age, any damage, why you're selling, pickup details…",
+        photos: "Photos",
+      },
+      service: {
+        eyebrow: "Services",
+        heading: "Offer your service",
+        subtitle:
+          "Braiding, cooking, photography or anything else you do. Show your work with photos and a short video. We review every listing before it goes live.",
+        title: "Service name",
+        titleHint: "e.g. Knotless braids, any length",
+        price: "Starting price (EUR)",
+        city: "Where you work",
+        cityHint: "e.g. Vilnius, or I come to you",
+        description: "What's included, how long it takes, where you work, when you're available…",
+        photos: "Photos of your work",
+      },
+      stay: {
+        eyebrow: "Accommodation",
+        heading: "Add a stay",
+        subtitle: "Staff only. Stays go live straight away and can be booked online with a deposit.",
+        title: "Name",
+        titleHint: "e.g. Bright studio near Gedimino prospektas",
+        price: "Price per night (EUR)",
+        city: "Area",
+        cityHint: "e.g. Naujamiestis, Vilnius",
+        description: "Beds, what's included, house rules, check-in and check-out times…",
+        photos: "Photos",
+      },
+      hall: {
+        eyebrow: "Hall Rentals",
+        heading: "Add a hall",
+        subtitle: "Staff only. Halls go live straight away and can be booked online with a deposit.",
+        title: "Name",
+        titleHint: "e.g. Riverside event hall",
+        price: "Price per day (EUR)",
+        city: "Address or area",
+        cityHint: "e.g. Užupis, Vilnius",
+        description: "Layout, equipment, catering options, opening hours, decoration rules…",
+        photos: "Photos",
+      },
+    } as Record<ListingKind, KindCopy>,
+    tooMany: (max: number, photos: boolean) => `You can add up to ${max} ${photos ? "photos" : "videos"}.`,
+    chooseCategory: "Please choose a category.",
+    addPhoto: "Add at least one photo.",
+    validPrice: "Enter a valid price in EUR.",
+    enterPrice: "Enter the price.",
+    enterGuests: "Enter how many guests fit.",
+    enterDeposit: "Enter the deposit paid online.",
+    saved: "Saved.",
+    savedReview: "Saved. We'll review the changes and put it live again shortly.",
+    published: "Published.",
+    submitted: "Submitted! We'll review your listing and publish it shortly.",
+    saveFailed: "Saving failed. Please try again.",
+    category: "Category",
+    select: "Select…",
+    pricePlaceholderBookable: "e.g. 60",
+    pricePlaceholder: "Leave empty for price on request",
+    condition: "Condition",
+    priceCharged: "Price is charged",
+    guestsMax: "Guests (maximum)",
+    depositOnline: "Deposit paid online (EUR)",
+    depositPlaceholder: "e.g. 50",
+    descriptionLabel: "Description",
+    photoLimit: (max: number) => `(up to ${max}, 10 MB each)`,
+    add: "Add",
+    videos: "Videos",
+    videoLimit: (max: number) => `(optional, up to ${max}, 50 MB each)`,
+    videoN: (n: number) => `Video ${n}`,
+    addVideo: "Add video",
+    recheck: "After you save, your listing is checked again before it goes back live.",
+    uploading: (done: number, total: number) => `Uploading ${done} of ${total}…`,
+    saving: "Saving…",
+    saveChanges: "Save changes",
+    publish: "Publish",
+    submit: "Submit listing",
+    cancel: "Cancel",
+    removePhoto: "Remove photo",
+    removeVideo: "Remove video",
   },
-  service: {
-    eyebrow: "Services",
-    heading: "Offer your service",
-    subtitle:
-      "Braiding, cooking, photography or anything else you do. Show your work with photos and a short video. We review every listing before it goes live.",
-    title: "Service name",
-    titleHint: "e.g. Knotless braids, any length",
-    categories: SERVICE_CATEGORIES as readonly string[],
-    price: "Starting price (EUR)",
-    city: "Where you work",
-    cityHint: "e.g. Vilnius, or I come to you",
-    description: "What's included, how long it takes, where you work, when you're available…",
-    photos: "Photos of your work",
+  lt: {
+    kinds: {
+      item: {
+        eyebrow: "Prekyvietė",
+        heading: "Parduoti daiktą",
+        subtitle:
+          "Įkelkite nuotraukų, jei norite, vaizdo įrašą ir aprašymą. Kiekvieną skelbimą peržiūrime prieš paskelbdami.",
+        title: "Pavadinimas",
+        titleHint: "pvz., IKEA rašomasis stalas, baltas, 120 cm",
+        price: "Kaina (EUR)",
+        city: "Miestas",
+        cityHint: "Vilnius, Kaunas…",
+        description: "Dydis, amžius, defektai, kodėl parduodate, kur ir kaip atsiimti…",
+        photos: "Nuotraukos",
+      },
+      service: {
+        eyebrow: "Paslaugos",
+        heading: "Siūlyti paslaugą",
+        subtitle:
+          "Kasyčių pynimas, maisto gaminimas, fotografija ar bet kas kita, ką darote. Parodykite savo darbus nuotraukomis ir trumpu vaizdo įrašu. Kiekvieną skelbimą peržiūrime prieš paskelbdami.",
+        title: "Paslaugos pavadinimas",
+        titleHint: "pvz., Kasytės be mazgų, bet kokio ilgio",
+        price: "Kaina nuo (EUR)",
+        city: "Kur dirbate",
+        cityHint: "pvz., Vilniuje arba atvykstu pas klientą",
+        description: "Kas įskaičiuota, kiek trunka, kur dirbate, kada galite…",
+        photos: "Jūsų darbų nuotraukos",
+      },
+      stay: {
+        eyebrow: "Apgyvendinimas",
+        heading: "Pridėti būstą",
+        subtitle: "Tik darbuotojams. Būstas paskelbiamas iškart ir jį galima rezervuoti internetu su užstatu.",
+        title: "Pavadinimas",
+        titleHint: "pvz., Šviesi studija prie Gedimino prospekto",
+        price: "Kaina už naktį (EUR)",
+        city: "Rajonas",
+        cityHint: "pvz., Naujamiestis, Vilnius",
+        description: "Lovos, kas įskaičiuota, namų taisyklės, įsikėlimo ir išsikėlimo laikas…",
+        photos: "Nuotraukos",
+      },
+      hall: {
+        eyebrow: "Salių nuoma",
+        heading: "Pridėti salę",
+        subtitle: "Tik darbuotojams. Salė paskelbiama iškart ir ją galima rezervuoti internetu su užstatu.",
+        title: "Pavadinimas",
+        titleHint: "pvz., Renginių salė prie upės",
+        price: "Kaina už dieną (EUR)",
+        city: "Adresas arba rajonas",
+        cityHint: "pvz., Užupis, Vilnius",
+        description: "Išdėstymas, įranga, maitinimo galimybės, darbo laikas, dekoravimo taisyklės…",
+        photos: "Nuotraukos",
+      },
+    },
+    tooMany: (max: number, photos: boolean) =>
+      `Galite pridėti iki ${max} ${photos ? "nuotraukų" : "vaizdo įrašų"}.`,
+    chooseCategory: "Pasirinkite kategoriją.",
+    addPhoto: "Pridėkite bent vieną nuotrauką.",
+    validPrice: "Įveskite teisingą kainą eurais.",
+    enterPrice: "Įveskite kainą.",
+    enterGuests: "Įveskite, kiek svečių telpa.",
+    enterDeposit: "Įveskite internetu mokamą užstatą.",
+    saved: "Išsaugota.",
+    savedReview: "Išsaugota. Peržiūrėsime pakeitimus ir netrukus vėl paskelbsime.",
+    published: "Paskelbta.",
+    submitted: "Pateikta! Peržiūrėsime jūsų skelbimą ir netrukus jį paskelbsime.",
+    saveFailed: "Išsaugoti nepavyko. Bandykite dar kartą.",
+    category: "Kategorija",
+    select: "Pasirinkite…",
+    pricePlaceholderBookable: "pvz., 60",
+    pricePlaceholder: "Palikite tuščią, jei kaina sutartinė",
+    condition: "Būklė",
+    priceCharged: "Kaina skaičiuojama",
+    guestsMax: "Svečių skaičius (daugiausia)",
+    depositOnline: "Internetu mokamas užstatas (EUR)",
+    depositPlaceholder: "pvz., 50",
+    descriptionLabel: "Aprašymas",
+    photoLimit: (max: number) => `(iki ${max}, kiekviena iki 10 MB)`,
+    add: "Pridėti",
+    videos: "Vaizdo įrašai",
+    videoLimit: (max: number) => `(nebūtina, iki ${max}, kiekvienas iki 50 MB)`,
+    videoN: (n: number) => `Vaizdo įrašas ${n}`,
+    addVideo: "Pridėti vaizdo įrašą",
+    recheck: "Išsaugojus jūsų skelbimas vėl patikrinamas prieš paskelbiant.",
+    uploading: (done: number, total: number) => `Įkeliama ${done} iš ${total}…`,
+    saving: "Išsaugoma…",
+    saveChanges: "Išsaugoti pakeitimus",
+    publish: "Paskelbti",
+    submit: "Pateikti skelbimą",
+    cancel: "Atšaukti",
+    removePhoto: "Pašalinti nuotrauką",
+    removeVideo: "Pašalinti vaizdo įrašą",
   },
-  stay: {
-    eyebrow: "Accommodation",
-    heading: "Add a stay",
-    subtitle: "Staff only. Stays go live straight away and can be booked online with a deposit.",
-    title: "Name",
-    titleHint: "e.g. Bright studio near Gedimino prospektas",
-    categories: STAY_CATEGORIES as readonly string[],
-    price: "Price per night (EUR)",
-    city: "Area",
-    cityHint: "e.g. Naujamiestis, Vilnius",
-    description: "Beds, what's included, house rules, check-in and check-out times…",
-    photos: "Photos",
-  },
-  hall: {
-    eyebrow: "Hall Rentals",
-    heading: "Add a hall",
-    subtitle: "Staff only. Halls go live straight away and can be booked online with a deposit.",
-    title: "Name",
-    titleHint: "e.g. Riverside event hall",
-    categories: HALL_CATEGORIES as readonly string[],
-    price: "Price per day (EUR)",
-    city: "Address or area",
-    cityHint: "e.g. Užupis, Vilnius",
-    description: "Layout, equipment, catering options, opening hours, decoration rules…",
-    photos: "Photos",
-  },
-} as const;
+});
 
 const bookable = (k: ListingKind) => k === "stay" || k === "hall";
 
@@ -98,7 +249,9 @@ interface Props {
 export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const copy = FORM_COPY[kind];
+  const locale = useLocale();
+  const t = FORM_COPY[locale];
+  const copy = t.kinds[kind];
 
   const [form, setForm] = useState({
     title: listing?.title ?? "",
@@ -137,10 +290,10 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
       type === "image" ? keptImages.length + images.length : keptVideos.length + videos.length;
     const max = type === "image" ? LIMITS.maxImages : LIMITS.maxVideos;
     if (count + incoming.length > max) {
-      toast.error(`You can add up to ${max} ${type === "image" ? "photos" : "videos"}.`);
+      toast.error(t.tooMany(max, type === "image"));
       return;
     }
-    const problem = validateFiles(incoming, type);
+    const problem = validateFiles(incoming, type, locale);
     if (problem) {
       toast.error(problem);
       return;
@@ -153,18 +306,18 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!form.category) return toast.error("Please choose a category.");
-    if (keptImages.length + images.length === 0) return toast.error("Add at least one photo.");
+    if (!form.category) return toast.error(t.chooseCategory);
+    if (keptImages.length + images.length === 0) return toast.error(t.addPhoto);
     const price = number(form.price);
     if (price !== null && (!Number.isFinite(price) || price < 0))
-      return toast.error("Enter a valid price in EUR.");
+      return toast.error(t.validPrice);
     const capacity = bookable(kind) ? number(form.capacity) : null;
     const deposit = bookable(kind) ? number(form.deposit) : null;
     if (bookable(kind)) {
-      if (price === null) return toast.error("Enter the price.");
+      if (price === null) return toast.error(t.enterPrice);
       if (!capacity || !Number.isInteger(capacity) || capacity < 1)
-        return toast.error("Enter how many guests fit.");
-      if (deposit === null || !(deposit > 0)) return toast.error("Enter the deposit paid online.");
+        return toast.error(t.enterGuests);
+      if (deposit === null || !(deposit > 0)) return toast.error(t.enterDeposit);
     }
     const fields = {
       title: form.title.trim(),
@@ -193,9 +346,7 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
           { ...fields, removed, images, videos, keepStatus: isStaff },
           onProgress,
         );
-        toast.success(
-          isStaff ? "Saved." : "Saved. We'll review the changes and put it live again shortly.",
-        );
+        toast.success(isStaff ? t.saved : t.savedReview);
       } else {
         await createListing(
           {
@@ -209,17 +360,13 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
           },
           onProgress,
         );
-        toast.success(
-          bookable(kind)
-            ? "Published."
-            : "Submitted! We'll review your listing and publish it shortly.",
-        );
+        toast.success(bookable(kind) ? t.published : t.submitted);
       }
       await queryClient.invalidateQueries();
       if (bookable(kind)) navigate({ to: "/precious", search: { tab: "listings" } });
       else navigate({ to: "/my-listings" });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Saving failed. Please try again.");
+      toast.error(err instanceof Error ? err.message : t.saveFailed);
     } finally {
       setBusy(false);
       setProgress(null);
@@ -237,12 +384,12 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
   );
 
   const category = field(
-    "Category",
+    t.category,
     <select required value={form.category} onChange={set("category")} className={inputCls}>
-      <option value="">Select…</option>
-      {copy.categories.map((c) => (
+      <option value="">{t.select}</option>
+      {(CATEGORY_LISTS[kind] as readonly string[]).map((c) => (
         <option key={c} value={c}>
-          {c}
+          {label(c, locale)}
         </option>
       ))}
     </select>,
@@ -267,7 +414,7 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
       value={form.price}
       onChange={set("price")}
       className={inputCls}
-      placeholder={bookable(kind) ? "e.g. 60" : "Leave empty for price on request"}
+      placeholder={bookable(kind) ? t.pricePlaceholderBookable : t.pricePlaceholder}
     />,
     bookable(kind),
   );
@@ -276,12 +423,12 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
     item: [
       category,
       field(
-        "Condition",
+        t.condition,
         <select value={form.condition} onChange={set("condition")} className={inputCls}>
-          <option value="">Select…</option>
+          <option value="">{t.select}</option>
           {CONDITIONS.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {label(c, locale)}
             </option>
           ))}
         </select>,
@@ -294,12 +441,12 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
       city,
       price,
       field(
-        "Price is charged",
+        t.priceCharged,
         <select value={form.priceUnit} onChange={set("priceUnit")} className={inputCls}>
-          <option value="">Select…</option>
+          <option value="">{t.select}</option>
           {(["hour", "session", "person", "job"] as const).map((k) => (
             <option key={k} value={k}>
-              {PRICE_UNITS[k]}
+              {PRICE_UNITS[locale][k]}
             </option>
           ))}
         </select>,
@@ -313,7 +460,7 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
     city,
     price,
     field(
-      "Guests (maximum)",
+      t.guestsMax,
       <input
         required
         type="number"
@@ -325,14 +472,14 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
       true,
     ),
     field(
-      "Deposit paid online (EUR)",
+      t.depositOnline,
       <input
         required
         inputMode="decimal"
         value={form.deposit}
         onChange={set("deposit")}
         className={inputCls}
-        placeholder="e.g. 50"
+        placeholder={t.depositPlaceholder}
       />,
       true,
     ),
@@ -366,7 +513,7 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
       </div>
 
       {field(
-        "Description",
+        t.descriptionLabel,
         <textarea
           required
           minLength={10}
@@ -383,15 +530,14 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
       <div>
         <span className="mb-1.5 block text-sm font-semibold text-primary">
           {copy.photos} *{" "}
-          <span className="font-normal text-muted-foreground">
-            (up to {LIMITS.maxImages}, 10 MB each)
-          </span>
+          <span className="font-normal text-muted-foreground">{t.photoLimit(LIMITS.maxImages)}</span>
         </span>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {keptImages.map((m) => (
             <Thumb
               key={m.id}
               src={mediaUrl(m.storage_path)}
+              removeLabel={t.removePhoto}
               onRemove={() => setRemoved([...removed, m])}
             />
           ))}
@@ -399,13 +545,14 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
             <Thumb
               key={`${f.name}-${i}`}
               src={imagePreviews[i]}
+              removeLabel={t.removePhoto}
               onRemove={() => setImages(images.filter((_, j) => j !== i))}
             />
           ))}
           {keptImages.length + images.length < LIMITS.maxImages && (
             <label className="grid aspect-square cursor-pointer place-items-center rounded-xl border-2 border-dashed border-input text-muted-foreground hover:border-primary-bright hover:text-primary-bright">
               <span className="flex flex-col items-center gap-1 text-xs font-semibold">
-                <ImagePlus className="size-6" /> Add
+                <ImagePlus className="size-6" /> {t.add}
               </span>
               <input
                 type="file"
@@ -424,16 +571,15 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
 
       <div>
         <span className="mb-1.5 block text-sm font-semibold text-primary">
-          Videos{" "}
-          <span className="font-normal text-muted-foreground">
-            (optional, up to {LIMITS.maxVideos}, 50 MB each)
-          </span>
+          {t.videos}{" "}
+          <span className="font-normal text-muted-foreground">{t.videoLimit(LIMITS.maxVideos)}</span>
         </span>
         <ul className="space-y-2">
           {keptVideos.map((m, i) => (
             <VideoRow
               key={m.id}
-              name={`Video ${i + 1}`}
+              name={t.videoN(i + 1)}
+              removeLabel={t.removeVideo}
               onRemove={() => setRemoved([...removed, m])}
             />
           ))}
@@ -442,13 +588,14 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
               key={`${f.name}-${i}`}
               name={f.name}
               size={f.size}
+              removeLabel={t.removeVideo}
               onRemove={() => setVideos(videos.filter((_, j) => j !== i))}
             />
           ))}
         </ul>
         {keptVideos.length + videos.length < LIMITS.maxVideos && (
           <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border border-input px-4 py-2 text-sm font-semibold text-primary hover:border-primary-bright">
-            <Video className="size-4" /> Add video
+            <Video className="size-4" /> {t.addVideo}
             <input
               type="file"
               accept={LIMITS.videoTypes.join(",")}
@@ -464,7 +611,7 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
 
       {listing && !isStaff && (
         <p className="rounded-2xl bg-secondary/70 p-4 text-sm text-muted-foreground">
-          After you save, your listing is checked again before it goes back live.
+          {t.recheck}
         </p>
       )}
 
@@ -477,26 +624,34 @@ export function ListingForm({ kind, user, isStaff, listing, header }: Props) {
           {busy && <Loader2 className="size-4 animate-spin" />}
           {busy
             ? progress && progress.total > 0
-              ? `Uploading ${progress.done} of ${progress.total}…`
-              : "Saving…"
+              ? t.uploading(progress.done, progress.total)
+              : t.saving
             : listing
-              ? "Save changes"
+              ? t.saveChanges
               : bookable(kind)
-                ? "Publish"
-                : "Submit listing"}
+                ? t.publish
+                : t.submit}
         </button>
         <Link
           to={bookable(kind) ? "/precious" : "/my-listings"}
           className="inline-flex items-center justify-center rounded-full border border-input px-6 py-3.5 text-sm font-semibold"
         >
-          Cancel
+          {t.cancel}
         </Link>
       </div>
     </form>
   );
 }
 
-function Thumb({ src, onRemove }: { src: string; onRemove: () => void }) {
+function Thumb({
+  src,
+  removeLabel,
+  onRemove,
+}: {
+  src: string;
+  removeLabel: string;
+  onRemove: () => void;
+}) {
   return (
     <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-secondary">
       <img src={src} alt="" className="size-full object-cover" />
@@ -504,7 +659,7 @@ function Thumb({ src, onRemove }: { src: string; onRemove: () => void }) {
         type="button"
         onClick={onRemove}
         className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-primary/80 text-primary-foreground"
-        aria-label="Remove photo"
+        aria-label={removeLabel}
       >
         <X className="size-3.5" />
       </button>
@@ -512,7 +667,17 @@ function Thumb({ src, onRemove }: { src: string; onRemove: () => void }) {
   );
 }
 
-function VideoRow({ name, size, onRemove }: { name: string; size?: number; onRemove: () => void }) {
+function VideoRow({
+  name,
+  size,
+  removeLabel,
+  onRemove,
+}: {
+  name: string;
+  size?: number;
+  removeLabel: string;
+  onRemove: () => void;
+}) {
   return (
     <li className="flex items-center justify-between gap-3 rounded-xl border border-border bg-secondary/60 px-4 py-2.5 text-sm">
       <span className="flex min-w-0 items-center gap-2">
@@ -524,7 +689,7 @@ function VideoRow({ name, size, onRemove }: { name: string; size?: number; onRem
           </span>
         )}
       </span>
-      <button type="button" onClick={onRemove} aria-label="Remove video">
+      <button type="button" onClick={onRemove} aria-label={removeLabel}>
         <X className="size-4" />
       </button>
     </li>

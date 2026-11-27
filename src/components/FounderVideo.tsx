@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Volume2 } from "lucide-react";
+import { defineCopy, useCopy } from "@/lib/i18n";
+
+const COPY = defineCopy({
+  en: { withSound: "Watch with sound", watch: "Watch video" },
+  lt: { withSound: "Žiūrėti su garsu", watch: "Žiūrėti vaizdo įrašą" },
+});
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +31,7 @@ interface Props {
 
 /** Vertical founder video. Starts with a poster; one tap plays it with sound from the start. */
 export function FounderVideo({ video, label, preview = false, className }: Props) {
+  const t = useCopy(COPY);
   const ref = useRef<HTMLVideoElement>(null);
   const [state, setState] = useState<"idle" | "preview" | "playing">("idle");
   const { src, poster } = FOUNDER_VIDEOS[video];
@@ -76,11 +83,11 @@ export function FounderVideo({ video, label, preview = false, className }: Props
           <span className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-bold text-accent-foreground shadow-soft transition group-hover:brightness-105">
             {state === "preview" ? (
               <>
-                <Volume2 className="size-4" /> Watch with sound
+                <Volume2 className="size-4" /> {t.withSound}
               </>
             ) : (
               <>
-                <Play className="size-4 fill-current" /> Watch video
+                <Play className="size-4 fill-current" /> {t.watch}
               </>
             )}
           </span>

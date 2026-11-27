@@ -1,5 +1,7 @@
 import { type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { useCopy } from "@/lib/i18n";
+import { COMMON } from "@/i18n/common";
 
 interface Props {
   /** Name of the current page, shown as a breadcrumb after "Home". */
@@ -10,6 +12,7 @@ interface Props {
 }
 
 export function PageHero({ eyebrow, title, subtitle, children }: Props) {
+  const home = useCopy(COMMON).breadcrumbHome;
   return (
     <section className="bg-hero relative overflow-hidden text-primary-foreground">
       <div className="absolute inset-0 bg-grid-soft opacity-20" />
@@ -20,7 +23,7 @@ export function PageHero({ eyebrow, title, subtitle, children }: Props) {
               to="/"
               className="underline decoration-white/30 underline-offset-4 hover:text-accent"
             >
-              Home
+              {home}
             </Link>
             <span aria-hidden="true" className="mx-2">
               /

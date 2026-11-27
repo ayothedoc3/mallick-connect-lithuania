@@ -16,6 +16,7 @@ import {
   type GuideInput,
 } from "@/lib/guides";
 import { cn } from "@/lib/utils";
+import { localizePath } from "@/lib/i18n";
 
 const inputCls =
   "w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none transition focus:border-primary-bright focus:ring-2 focus:ring-primary-bright/20";
@@ -84,7 +85,7 @@ export function GuidesTab() {
             <span>
               <span className="block font-display font-extrabold text-primary">{g.title}</span>
               <span className="text-xs text-muted-foreground">
-                /guides/{g.slug} · updated {format(parseISO(g.updated_at), "d MMM yyyy")}
+                {localizePath(`/guides/${g.slug}`, g.lang)} · {g.lang === "lt" ? "Lithuanian" : "English"} · updated {format(parseISO(g.updated_at), "d MMM yyyy")}
               </span>
             </span>
             <StatusBadge status={g.status} />
@@ -204,7 +205,7 @@ function GuideEditor({
 
       <Field
         label="Web address"
-        hint={`mallickassistservice.com/guides/${form.slug || "…"}. Changing it after publishing breaks old links.`}
+        hint={`mallickassistservice.com${localizePath(`/guides/${form.slug || "…"}`, form.lang)}. Changing it after publishing breaks old links.`}
       >
         <input
           required
@@ -231,12 +232,21 @@ function GuideEditor({
         />
       </Field>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-3">
+        <Field
+          label="Language"
+          hint="A Lithuanian version uses the same web address with /lt in front."
+        >
+          <select value={form.lang} onChange={set("lang")} className={inputCls}>
+            <option value="en">English</option>
+            <option value="lt">Lithuanian</option>
+          </select>
+        </Field>
         <Field label="Button at the end points to">
           <select value={form.cta} onChange={set("cta")} className={inputCls}>
             {(Object.keys(GUIDE_CTAS) as GuideCta[]).map((k) => (
               <option key={k} value={k}>
-                {GUIDE_CTAS[k].label}
+                {GUIDE_CTAS[k].label.en}
               </option>
             ))}
           </select>
@@ -329,7 +339,7 @@ function GuideEditor({
         </SubmitButton>
         {guide?.status === "published" && (
           <a
-            href={`/guides/${guide.slug}`}
+            href={localizePath(`/guides/${guide.slug}`, guide.lang)}
             target="_blank"
             rel="noreferrer"
             className="rounded-full border border-input px-5 py-2.5 text-sm font-semibold hover:border-primary-bright"

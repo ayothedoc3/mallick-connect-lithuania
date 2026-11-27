@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import type { Locale } from "./i18n";
 
 async function post(path: string, body: unknown, auth: boolean): Promise<string> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -27,6 +28,7 @@ export interface BookingRequest {
   whatsapp: string;
   email: string;
   note: string;
+  locale: Locale;
 }
 
 /** Holds the dates and sends the customer to Stripe to pay the deposit. */

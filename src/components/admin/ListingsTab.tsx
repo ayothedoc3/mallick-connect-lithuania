@@ -212,7 +212,7 @@ export function ListingsTab() {
               <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="font-display text-lg font-extrabold text-primary">{l.title}</h2>
                 <p className="font-display text-lg font-extrabold text-primary-bright">
-                  {priceLabel(l)}
+                  {priceLabel(l, "en")}
                 </p>
               </div>
               <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">

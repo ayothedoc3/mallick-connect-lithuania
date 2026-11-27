@@ -9,7 +9,7 @@ import {
 export const Route = createFileRoute("/services/$id")({
   // Loaded on the server so search engines and link previews see the real service.
   loader: ({ params }) => loadListing("service", params.id),
-  head: ({ loaderData }) => listingHead("service", loaderData),
+  head: ({ loaderData, match }) => listingHead("service", loaderData, match.context.i18n.locale),
   component: ServicePage,
   notFoundComponent: () => <ListingNotFound kind="service" />,
 });

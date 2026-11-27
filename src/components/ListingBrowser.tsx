@@ -2,12 +2,14 @@ import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { ListingCard } from "@/components/ListingCard";
+import { defineCopy, useLocale } from "@/lib/i18n";
 import {
   CATEGORIES,
   HALL_CATEGORIES,
   SERVICE_CATEGORIES,
   STAY_CATEGORIES,
   isFeatured,
+  label,
   type Listing,
   type ListingKind,
 } from "@/lib/listings";
@@ -15,40 +17,88 @@ import {
 const inputCls =
   "rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none transition focus:border-primary-bright focus:ring-2 focus:ring-primary-bright/20";
 
-const COPY = {
-  item: {
-    categories: CATEGORIES,
-    search: "Search items",
-    noMatch: "No items match your search",
-    empty: "No items listed yet",
-    emptyHint: "Be the first to list something.",
-    cta: "Sell an item",
+const CATEGORY_LISTS = {
+  item: CATEGORIES,
+  service: SERVICE_CATEGORIES,
+  stay: STAY_CATEGORIES,
+  hall: HALL_CATEGORIES,
+} as const satisfies Record<ListingKind, readonly string[]>;
+
+const COPY = defineCopy({
+  en: {
+    category: "Category",
+    allCategories: "All categories",
+    tryAgain: "Try a different word or category.",
+    kinds: {
+      item: {
+        search: "Search items",
+        noMatch: "No items match your search",
+        empty: "No items listed yet",
+        emptyHint: "Be the first to list something.",
+        cta: "Sell an item",
+      },
+      service: {
+        search: "Search services, e.g. braids, catering",
+        noMatch: "No services match your search",
+        empty: "No services listed yet",
+        emptyHint: "Braider, chef, photographer? Be the first to offer your service.",
+        cta: "Offer your service",
+      },
+      stay: {
+        search: "Search stays, e.g. studio, Naujamiestis",
+        noMatch: "No stays match your search",
+        empty: "No stays listed right now",
+        emptyHint: "Message us on WhatsApp and we'll find one for you.",
+        cta: null,
+      },
+      hall: {
+        search: "Search halls, e.g. wedding, 100 guests",
+        noMatch: "No halls match your search",
+        empty: "No halls listed right now",
+        emptyHint: "Message us on WhatsApp and we'll find one for your event.",
+        cta: null,
+      },
+    } as Record<
+      ListingKind,
+      { search: string; noMatch: string; empty: string; emptyHint: string; cta: string | null }
+    >,
   },
-  service: {
-    categories: SERVICE_CATEGORIES,
-    search: "Search services, e.g. braids, catering",
-    noMatch: "No services match your search",
-    empty: "No services listed yet",
-    emptyHint: "Braider, chef, photographer? Be the first to offer your service.",
-    cta: "Offer your service",
+  lt: {
+    category: "Kategorija",
+    allCategories: "Visos kategorijos",
+    tryAgain: "Pabandykite kitą žodį ar kategoriją.",
+    kinds: {
+      item: {
+        search: "Ieškoti daiktų",
+        noMatch: "Pagal jūsų paiešką daiktų nerasta",
+        empty: "Daiktų dar nėra",
+        emptyHint: "Būkite pirmas, įkėlęs skelbimą.",
+        cta: "Parduoti daiktą",
+      },
+      service: {
+        search: "Ieškoti paslaugų, pvz., kasytės, kateringas",
+        noMatch: "Pagal jūsų paiešką paslaugų nerasta",
+        empty: "Paslaugų dar nėra",
+        emptyHint: "Pinate kasytes, gaminate maistą ar fotografuojate? Būkite pirmas, pasiūlęs savo paslaugą.",
+        cta: "Siūlyti paslaugą",
+      },
+      stay: {
+        search: "Ieškoti būsto, pvz., studija, Naujamiestis",
+        noMatch: "Pagal jūsų paiešką būsto nerasta",
+        empty: "Šiuo metu laisvo būsto nėra",
+        emptyHint: "Parašykite mums per WhatsApp ir mes jums surasime.",
+        cta: null,
+      },
+      hall: {
+        search: "Ieškoti salių, pvz., vestuvės, 100 svečių",
+        noMatch: "Pagal jūsų paiešką salių nerasta",
+        empty: "Šiuo metu laisvų salių nėra",
+        emptyHint: "Parašykite mums per WhatsApp ir mes surasime salę jūsų renginiui.",
+        cta: null,
+      },
+    },
   },
-  stay: {
-    categories: STAY_CATEGORIES,
-    search: "Search stays, e.g. studio, Naujamiestis",
-    noMatch: "No stays match your search",
-    empty: "No stays listed right now",
-    emptyHint: "Message us on WhatsApp and we'll find one for you.",
-    cta: null,
-  },
-  hall: {
-    categories: HALL_CATEGORIES,
-    search: "Search halls, e.g. wedding, 100 guests",
-    noMatch: "No halls match your search",
-    empty: "No halls listed right now",
-    emptyHint: "Message us on WhatsApp and we'll find one for your event.",
-    cta: null,
-  },
-} as const;
+});
 
 /** Search, category filter and grid for approved listings of one kind. */
 export function ListingBrowser({
@@ -61,7 +111,9 @@ export function ListingBrowser({
   /** Service providers with the "Verified by Mallick" badge, by user id. */
   verified?: Record<string, boolean>;
 }) {
-  const copy = COPY[kind];
+  const locale = useLocale();
+  const t = COPY[locale];
+  const copy = t.kinds[kind];
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
 
@@ -72,10 +124,10 @@ export function ListingBrowser({
         (l) =>
           (!category || l.category === category) &&
           (!term ||
-            `${l.title} ${l.description} ${l.category} ${l.city ?? ""}`.toLowerCase().includes(term)),
+            `${l.title} ${l.description} ${l.category} ${label(l.category, locale)} ${l.city ?? ""}`.toLowerCase().includes(term)),
       )
       .sort((a, b) => Number(isFeatured(b)) - Number(isFeatured(a)));
-  }, [listings, q, category]);
+  }, [listings, q, category, locale]);
 
   return (
     <div>
@@ -94,12 +146,12 @@ export function ListingBrowser({
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           className={inputCls}
-          aria-label="Category"
+          aria-label={t.category}
         >
-          <option value="">All categories</option>
-          {(copy.categories as readonly string[]).map((c) => (
+          <option value="">{t.allCategories}</option>
+          {(CATEGORY_LISTS[kind] as readonly string[]).map((c) => (
             <option key={c} value={c}>
-              {c}
+              {label(c, locale)}
             </option>
           ))}
         </select>
@@ -112,7 +164,7 @@ export function ListingBrowser({
               {listings.length ? copy.noMatch : copy.empty}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              {listings.length ? "Try a different word or category." : copy.emptyHint}
+              {listings.length ? t.tryAgain : copy.emptyHint}
             </p>
             {copy.cta && (
               <Link

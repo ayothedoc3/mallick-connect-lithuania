@@ -1,6 +1,8 @@
 import { MessageCircle } from "lucide-react";
 import { useWaLink } from "@/lib/settings";
 import { cn } from "@/lib/utils";
+import { useCopy } from "@/lib/i18n";
+import { COMMON } from "@/i18n/common";
 
 interface Props {
   message?: string;
@@ -13,11 +15,12 @@ interface Props {
 export function WhatsAppButton({
   message = "Hello Mallick Assist Service, I'd like to ask about your services.",
   className,
-  label = "Chat on WhatsApp",
+  label,
   variant = "solid",
   size = "md",
 }: Props) {
   const waLink = useWaLink();
+  const t = useCopy(COMMON).whatsapp;
   const sizes = {
     sm: "px-3 py-2 text-sm gap-1.5",
     md: "px-5 py-3 text-sm gap-2",
@@ -42,19 +45,20 @@ export function WhatsAppButton({
       )}
     >
       <MessageCircle className="size-4" strokeWidth={2.5} />
-      {label}
+      {label ?? t.chat}
     </a>
   );
 }
 
 export function FloatingWhatsApp() {
   const waLink = useWaLink();
+  const t = useCopy(COMMON).whatsapp;
   return (
     <a
       href={waLink("Hello Mallick Assist Service!")}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat on WhatsApp"
+      aria-label={t.chat}
       className="fixed bottom-4 right-4 z-50 grid size-12 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-card xl:hidden"
     >
       <MessageCircle className="size-6" strokeWidth={2.5} />

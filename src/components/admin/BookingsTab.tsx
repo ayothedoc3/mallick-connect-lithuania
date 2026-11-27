@@ -110,13 +110,13 @@ export function BookingsTab() {
               <div className="flex gap-2">
                 <dt className="font-semibold text-primary">Deposit:</dt>
                 <dd>
-                  {formatPrice(b.deposit_eur)} of {formatPrice(b.total_eur)}
+                  {formatPrice(b.deposit_eur, "en")} of {formatPrice(b.total_eur, "en")}
                   {b.status === "confirmed" && " (paid)"}
                 </dd>
               </div>
               <div className="flex gap-2">
                 <dt className="font-semibold text-primary">Balance on arrival:</dt>
-                <dd>{formatPrice(Number(b.total_eur) - Number(b.deposit_eur))}</dd>
+                <dd>{formatPrice(Number(b.total_eur) - Number(b.deposit_eur), "en")}</dd>
               </div>
             </dl>
             {b.note && (
