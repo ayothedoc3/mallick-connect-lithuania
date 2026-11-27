@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, BadgeCheck, MapPin, MessageCircle } from "lucide-react";
+import { ArrowLeft, BadgeCheck, MapPin, MessageCircle, Star } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Stars } from "@/components/Stars";
 import { fetchProviderPage } from "@/lib/providers";
@@ -308,30 +308,43 @@ function ProviderCard({ userId }: { userId: string }) {
   if (!q.data) return null;
   const { profile, rating } = q.data;
   return (
-    <Link
-      to="/pros/$id"
-      params={{ id: userId }}
-      className="mt-8 flex items-center gap-4 rounded-3xl border border-border bg-card p-4 transition-colors hover:border-primary"
-    >
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary font-display text-lg font-extrabold text-accent">
-        {profile.display_name.charAt(0).toUpperCase()}
-      </span>
-      <span className="min-w-0">
-        <span className="flex items-center gap-1.5 font-display font-extrabold text-primary">
-          {profile.display_name}
-          {profile.verified && <BadgeCheck className="size-4 text-primary-bright" aria-label="Verified by Mallick" />}
+    <div className="mt-8">
+      <Link
+        to="/pros/$id"
+        params={{ id: userId }}
+        className="flex items-center gap-4 rounded-3xl border border-border bg-card p-4 transition-colors hover:border-primary"
+      >
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary font-display text-lg font-extrabold text-accent">
+          {profile.display_name.charAt(0).toUpperCase()}
         </span>
-        <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-          {rating ? (
-            <>
-              <Stars value={Number(rating.average)} /> {Number(rating.average).toFixed(1)} ({rating.count})
-            </>
-          ) : (
-            "No reviews yet"
-          )}
-          <span className="font-semibold text-primary-bright">See profile and reviews</span>
+        <span className="min-w-0">
+          <span className="flex items-center gap-1.5 font-display font-extrabold text-primary">
+            {profile.display_name}
+            {profile.verified && (
+              <BadgeCheck className="size-4 text-primary-bright" aria-label="Verified by Mallick" />
+            )}
+          </span>
+          <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+            {rating ? (
+              <>
+                <Stars value={Number(rating.average)} /> {Number(rating.average).toFixed(1)} (
+                {rating.count})
+              </>
+            ) : (
+              "No reviews yet"
+            )}
+            <span className="font-semibold text-primary-bright">See profile and reviews</span>
+          </span>
         </span>
-      </span>
-    </Link>
+      </Link>
+      <Link
+        to="/pros/$id"
+        params={{ id: userId }}
+        hash="review"
+        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary px-6 py-3 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+      >
+        <Star className="size-4" strokeWidth={2.5} /> Used this service? Write a review
+      </Link>
+    </div>
   );
 }

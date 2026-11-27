@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, BadgeCheck, MessageCircle } from "lucide-react";
+import { ArrowLeft, BadgeCheck, MessageCircle, Star } from "lucide-react";
 import { toast } from "sonner";
 import { ListingCard } from "@/components/ListingCard";
 import { StarPicker, Stars } from "@/components/Stars";
@@ -120,6 +120,12 @@ function ProviderPage() {
           >
             <MessageCircle className="size-4" strokeWidth={2.5} /> Book on WhatsApp
           </a>
+          <a
+            href="#review"
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-primary px-6 py-3 text-sm font-bold text-primary hover:bg-primary hover:text-primary-foreground"
+          >
+            <Star className="size-4" strokeWidth={2.5} /> Write a review
+          </a>
           <p className="mt-2 text-xs text-muted-foreground">
             Messages go to Mallick Assist Service, who connect you with{" "}
             {profile.display_name.split(" ")[0]}.
@@ -159,7 +165,9 @@ function ProviderPage() {
               ))}
             </ul>
           )}
-          <ReviewForm providerId={profile.user_id} providerName={profile.display_name} />
+          <div id="review" className="scroll-mt-24">
+            <ReviewForm providerId={profile.user_id} providerName={profile.display_name} />
+          </div>
         </div>
       </div>
     </section>
@@ -202,7 +210,11 @@ function ReviewForm({ providerId, providerName }: { providerId: string; provider
     return (
       <p className="mt-6 text-sm text-muted-foreground">
         Used {providerName}'s services?{" "}
-        <Link to="/auth" className="font-semibold text-primary-bright hover:underline">
+        <Link
+          to="/auth"
+          search={{ review: providerId }}
+          className="font-semibold text-primary-bright hover:underline"
+        >
           Sign in to leave a review
         </Link>
       </p>

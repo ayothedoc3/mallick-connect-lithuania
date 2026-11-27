@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
@@ -8,10 +8,15 @@ import type { ListingKind } from "@/lib/listings";
 
 type Redirect = "/sell" | "/my-listings";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { redirect?: Redirect; type?: ListingKind } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { redirect?: Redirect; type?: ListingKind; review?: string } => ({
     redirect: s.redirect === "/sell" || s.redirect === "/my-listings" ? s.redirect : undefined,
     type: s.type === "service" ? "service" : s.type === "item" ? "item" : undefined,
+    review: typeof s.review === "string" && UUID.test(s.review) ? s.review : undefined,
   }),
   head: () => ({
     meta: [
@@ -26,7 +31,7 @@ const inputCls =
   "w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none transition focus:border-primary-bright focus:ring-2 focus:ring-primary-bright/20";
 
 function AuthPage() {
-  const { redirect, type } = Route.useSearch();
+  const { redirect, type, review } = Route.useSearch();
   const navigate = useNavigate();
   const { user, loading } = useAuth();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -36,9 +41,15 @@ function AuthPage() {
 
   const target: Redirect = redirect ?? "/my-listings";
 
+  // After signing in, go back to the provider's review form if that's where they came from.
+  const goNext = useCallback(() => {
+    if (review) navigate({ to: "/pros/$id", params: { id: review }, hash: "review" });
+    else navigate({ to: target, search: target === "/sell" ? { type } : {} });
+  }, [navigate, review, target, type]);
+
   useEffect(() => {
-    if (!loading && user) navigate({ to: target, search: target === "/sell" ? { type } : {} });
-  }, [loading, user, navigate, target, type]);
+    if (!loading && user) goNext();
+  }, [loading, user, goNext]);
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -53,19 +64,19 @@ function AuthPage() {
           password: form.password,
         });
         if (error) throw error;
-        navigate({ to: target, search: target === "/sell" ? { type } : {} });
+        goNext();
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: form.email.trim(),
           password: form.password,
           options: {
             data: { display_name: form.name.trim(), whatsapp: form.whatsapp.trim() },
-            emailRedirectTo: `${window.location.origin}${target}`,
+            emailRedirectTo: `${window.location.origin}${review ? `/pros/${review}#review` : target}`,
           },
         });
         if (error) throw error;
         if (data.session) {
-          navigate({ to: target, search: target === "/sell" ? { type } : {} });
+          goNext();
         } else {
           setCheckEmail(true);
         }
