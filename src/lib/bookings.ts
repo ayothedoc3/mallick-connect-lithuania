@@ -25,7 +25,7 @@ export async function fetchBookedRanges(
   listingId: string,
 ): Promise<{ start_date: string; end_date: string }[]> {
   const { data, error } = await supabase.rpc("listing_booked_ranges", { target: listingId });
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return data ?? [];
 }
 
@@ -35,11 +35,11 @@ export async function fetchBookings(): Promise<Booking[]> {
     .select("*, listings(title, kind)")
     .order("start_date", { ascending: true })
     .limit(1000);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return (data ?? []) as Booking[];
 }
 
 export async function cancelBooking(id: string) {
   const { error } = await supabase.from("bookings").update({ status: "cancelled" }).eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }

@@ -131,7 +131,7 @@ export async function fetchPublishedListings(kind: ListingKind, limit = 60): Pro
     .eq("status", "published")
     .order("created_at", { ascending: false })
     .limit(limit);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return (data ?? []) as Listing[];
 }
 
@@ -141,7 +141,7 @@ export async function fetchListing(id: string): Promise<Listing | null> {
     .select("*, listing_media(*)")
     .eq("id", id)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return (data as Listing | null) ?? null;
 }
 
@@ -151,13 +151,13 @@ export async function fetchMyListings(userId: string): Promise<Listing[]> {
     .select("*, listing_media(*)")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return (data ?? []) as Listing[];
 }
 
 export async function markListingSold(id: string) {
   const { error } = await supabase.from("listings").update({ status: "sold" }).eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export async function deleteListing(listing: Listing) {
@@ -166,7 +166,7 @@ export async function deleteListing(listing: Listing) {
     await supabase.storage.from(BUCKET).remove(paths);
   }
   const { error } = await supabase.from("listings").delete().eq("id", listing.id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export interface ListingFields {
@@ -294,7 +294,7 @@ export async function updateListing(listing: Listing, edit: ListingEdit, onProgr
     .from("listings")
     .update({ ...columns(edit), ...(edit.keepStatus ? {} : { status: "pending" }) })
     .eq("id", listing.id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   if (edit.removed.length) {
     const { error: delErr } = await supabase
       .from("listing_media")
@@ -322,13 +322,13 @@ export async function fetchProfiles(ids: string[]): Promise<Record<string, Selle
     .from("profiles")
     .select("id, display_name, whatsapp")
     .in("id", ids);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return Object.fromEntries(((data ?? []) as SellerProfile[]).map((p) => [p.id, p]));
 }
 
 export async function setListingStatus(id: string, status: ListingStatus) {
   const { error } = await supabase.from("listings").update({ status }).eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export type StaffRole = "admin" | "manager";
@@ -340,18 +340,18 @@ export async function setFeaturedUntil(id: string, until: Date | null) {
     .from("listings")
     .update({ featured_until: until?.toISOString() ?? null })
     .eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export async function fetchStaffRole(): Promise<StaffRole | null> {
   const { data, error } = await supabase.rpc("staff_role");
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return data as StaffRole | null;
 }
 
 export async function setStaffRole(userId: string, role: StaffRole | null) {
   const { error } = await supabase.rpc("set_staff_role", { target: userId, new_role: role });
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export async function fetchAllListings(): Promise<Listing[]> {
@@ -360,7 +360,7 @@ export async function fetchAllListings(): Promise<Listing[]> {
     .select("*, listing_media(*)")
     .order("created_at", { ascending: false })
     .limit(500);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return (data ?? []) as Listing[];
 }
 
@@ -377,6 +377,6 @@ export interface AdminUser {
 
 export async function fetchAdminUsers(): Promise<AdminUser[]> {
   const { data, error } = await supabase.rpc("admin_list_users");
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return (data ?? []) as AdminUser[];
 }

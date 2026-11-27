@@ -28,7 +28,7 @@ const COLUMNS =
 
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const { data, error } = await supabase.from("site_settings").select(COLUMNS).eq("id", 1).single();
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return data as SiteSettings;
 }
 
@@ -38,7 +38,7 @@ export async function updateSiteSettings(input: SiteSettingsInput & { payments_e
     .from("site_settings")
     .update({ ...fields, updated_at: new Date().toISOString() })
     .eq("id", 1);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 /** Site settings loaded by the root route. */

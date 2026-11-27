@@ -41,7 +41,7 @@ export async function fetchProviderPage(userId: string): Promise<ProviderPage | 
     .select("*")
     .eq("user_id", userId)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   if (!profile) return null;
   const [rating, reviews, services] = await Promise.all([
     supabase.from("provider_ratings").select("*").eq("provider_id", userId).maybeSingle(),
@@ -94,7 +94,7 @@ export async function fetchOwnProfile(userId: string): Promise<ProviderProfile |
     .select("*")
     .eq("user_id", userId)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return data as ProviderProfile | null;
 }
 
@@ -103,7 +103,7 @@ export async function updateOwnProfile(userId: string, displayName: string, bio:
     .from("provider_profiles")
     .update({ display_name: displayName, bio })
     .eq("user_id", userId);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export async function setProviderVerified(userId: string, verified: boolean) {
@@ -111,7 +111,7 @@ export async function setProviderVerified(userId: string, verified: boolean) {
     .from("provider_profiles")
     .update({ verified })
     .eq("user_id", userId);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export async function fetchMyReview(providerId: string, authorId: string): Promise<Review | null> {
@@ -121,7 +121,7 @@ export async function fetchMyReview(providerId: string, authorId: string): Promi
     .eq("provider_id", providerId)
     .eq("author_id", authorId)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return data as Review | null;
 }
 
@@ -141,7 +141,7 @@ export async function submitReview(input: {
   });
   if (error) {
     if (error.code === "23505") throw new Error("You've already reviewed this provider.");
-    throw error;
+    throw new Error(error.message);
   }
 }
 
@@ -155,16 +155,16 @@ export async function fetchAllReviews(): Promise<ReviewWithProvider[]> {
     .select("*, provider_profiles(display_name)")
     .order("created_at", { ascending: false })
     .limit(500);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return (data ?? []) as ReviewWithProvider[];
 }
 
 export async function setReviewStatus(id: string, status: ReviewStatus) {
   const { error } = await supabase.from("reviews").update({ status }).eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }
 
 export async function deleteReview(id: string) {
   const { error } = await supabase.from("reviews").delete().eq("id", id);
-  if (error) throw error;
+  if (error) throw new Error(error.message);
 }

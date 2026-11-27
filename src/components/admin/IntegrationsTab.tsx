@@ -36,7 +36,7 @@ async function fetchIntegrations(): Promise<Integrations> {
     .select(COLUMNS)
     .eq("id", 1)
     .single();
-  if (error) throw error;
+  if (error) throw new Error(error.message);
   return data as Integrations;
 }
 
@@ -67,7 +67,7 @@ function IntegrationsForm({ current }: { current: Integrations }) {
       };
       for (const k of SECRET_KEYS) if (form[k].trim()) update[k] = form[k].trim();
       const { error } = await supabase.from("private_settings").update(update).eq("id", 1);
-      if (error) throw error;
+      if (error) throw new Error(error.message);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["admin", "integrations"] });
@@ -84,7 +84,7 @@ function IntegrationsForm({ current }: { current: Integrations }) {
         .from("private_settings")
         .update({ [k]: "" })
         .eq("id", 1);
-      if (error) throw error;
+      if (error) throw new Error(error.message);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["admin", "integrations"] });
